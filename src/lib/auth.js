@@ -4,7 +4,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { getDbHandle } from "./mongodb";
 
-const ALLOWED_SIGNUP_ROLES = new Set(["student", "tutor"]);
+const ALLOWED_SIGNUP_ROLES = new Set(["user", "seller"]);
 
 const baseURL = (process.env.BETTER_AUTH_URL || "http://localhost:3000")
   .trim()
@@ -45,13 +45,19 @@ export function getAuth() {
           role: {
             type: "string",
             required: false,
-            defaultValue: "student",
+            defaultValue: "user",
             input: true,
           },
-          plan: {
+          sellerStatus: {
             type: "string",
             required: false,
-            defaultValue: "free",
+            defaultValue: null,
+            input: false,
+          },
+          isBanned: {
+            type: "boolean",
+            required: false,
+            defaultValue: false,
             input: false,
           },
           phone: {
@@ -60,7 +66,19 @@ export function getAuth() {
             defaultValue: "",
             input: true,
           },
-          bio: {
+          businessName: {
+            type: "string",
+            required: false,
+            defaultValue: "",
+            input: true,
+          },
+          businessDescription: {
+            type: "string",
+            required: false,
+            defaultValue: "",
+            input: true,
+          },
+          address: {
             type: "string",
             required: false,
             defaultValue: "",
@@ -75,11 +93,11 @@ export function getAuth() {
               const requestedRole =
                 typeof user.role === "string" && user.role.trim()
                   ? user.role.trim().toLowerCase()
-                  : "student";
+                  : "user";
 
               if (!ALLOWED_SIGNUP_ROLES.has(requestedRole)) {
                 throw new APIError("BAD_REQUEST", {
-                  message: "Invalid role. Only student or tutor accounts can sign up.",
+                  message: "Invalid role. Only Buyer or Seller accounts can sign up.",
                 });
               }
 
@@ -87,19 +105,22 @@ export function getAuth() {
                 data: {
                   ...user,
                   role: requestedRole,
-                  // Plan can never be set by the client on signup
-                  plan: "free",
+                  sellerStatus: requestedRole === "seller" ? "pending" : null,
+                  isBanned: false,
                   phone: typeof user.phone === "string" ? user.phone.trim() : "",
-                  bio: typeof user.bio === "string" ? user.bio.trim() : "",
+                  businessName: "",
+                  businessDescription: "",
+                  address: "",
+                  profileImage: typeof user.image === "string" ? user.image : "",
                 },
               };
             },
           },
           update: {
             before: async (data) => {
-              if (data.role !== undefined) {
+              if (data.role !== undefined || data.sellerStatus !== undefined || data.isBanned !== undefined) {
                 throw new APIError("FORBIDDEN", {
-                  message: "Role cannot be changed here.",
+                  message: "Account role and status cannot be changed here.",
                 });
               }
             },

@@ -17,12 +17,12 @@ function getUri() {
 }
 
 export function getDatabaseName() {
-  return (process.env.MONGODB_DATABASE || "mentorlagbeDB").trim();
+  return (process.env.MONGODB_DATABASE || "bechedaw").trim();
 }
 
 export function getMongoClient() {
-  if (!globalForMongo._mentorLagbeMongoClient) {
-    globalForMongo._mentorLagbeMongoClient = new MongoClient(getUri(), {
+  if (!globalForMongo._bechedawMongoClient) {
+    globalForMongo._bechedawMongoClient = new MongoClient(getUri(), {
       serverApi: {
         version: ServerApiVersion.v1,
         strict: true,
@@ -30,22 +30,22 @@ export function getMongoClient() {
       },
     });
   }
-  return globalForMongo._mentorLagbeMongoClient;
+  return globalForMongo._bechedawMongoClient;
 }
 
 export function getClientPromise() {
-  if (!globalForMongo._mentorLagbeMongoPromise) {
+  if (!globalForMongo._bechedawMongoPromise) {
     const client = getMongoClient();
     const currentPromise = client.connect();
-    globalForMongo._mentorLagbeMongoPromise = currentPromise;
+    globalForMongo._bechedawMongoPromise = currentPromise;
 
     currentPromise.catch(() => {
-      if (globalForMongo._mentorLagbeMongoPromise === currentPromise) {
-        globalForMongo._mentorLagbeMongoPromise = null;
+      if (globalForMongo._bechedawMongoPromise === currentPromise) {
+        globalForMongo._bechedawMongoPromise = null;
       }
     });
   }
-  return globalForMongo._mentorLagbeMongoPromise;
+  return globalForMongo._bechedawMongoPromise;
 }
 
 export async function getDb() {

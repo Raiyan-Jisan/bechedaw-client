@@ -51,10 +51,15 @@ async function loadServerUser() {
     name: dbUser.name || session.user.name || "",
     email: dbUser.email || session.user.email || "",
     image: dbUser.image || session.user.image || "",
-    role: dbUser.role || "student",
-    plan: dbUser.plan || "free",
+    role: dbUser.role || "user",
+    sellerStatus: dbUser.sellerStatus || null,
+    isBanned: dbUser.isBanned === true,
     phone: dbUser.phone || "",
-    bio: dbUser.bio || "",
+    businessName: dbUser.businessName || "",
+    businessDescription: dbUser.businessDescription || "",
+    address: dbUser.address || "",
+    profileImage: dbUser.profileImage || dbUser.image || "",
+    wishlist: Array.isArray(dbUser.wishlist) ? dbUser.wishlist : [],
     createdAt: dbUser.createdAt
       ? new Date(dbUser.createdAt).toISOString()
       : null,

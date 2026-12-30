@@ -1,44 +1,31 @@
-import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ToasterProvider from "./components/ToasterProvider";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-heading",
+  variable: "--font-outfit",
+  display: "swap",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body",
+  variable: "--font-inter",
+  display: "swap",
 });
 
 export const metadata = {
-  title: "MentorLagbe | Smart Tuition & Mentorship Platform",
+  title: "Bechedaw.com | Good things, finding new homes",
   description:
-    "Connect with verified tutors for home and online tuition batches across Bangladesh, manage applications, and grow your learning.",
+    "Discover thoughtful second-hand finds and buy or sell with confidence on Bechedaw.com, Bangladesh's community marketplace.",
 };
-
-// Apply persisted theme before hydration to prevent light/dark flash
-const themeScript = `try{var t=localStorage.getItem("mentorlagbe-theme");if(t==="mentorlagbe-dark"||t==="mentorlagbe-light"){document.documentElement.setAttribute("data-theme",t)}else if(window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.setAttribute("data-theme","mentorlagbe-dark")}}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${plusJakartaSans.variable} ${dmSans.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body
-        className="flex min-h-screen flex-col bg-base-200 text-base-content font-sans"
-        suppressHydrationWarning
-      >
+    <html lang="en" className={`${outfit.variable} ${inter.variable}`}>
+      <body className="flex min-h-screen flex-col bg-base-200 font-sans text-base-content">
         <Navbar />
         <main className="grow">{children}</main>
         <Footer />

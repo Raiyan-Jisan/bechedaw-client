@@ -1,16 +1,10 @@
 import Link from "next/link";
 import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
-import { FaFacebookF, FaLinkedinIn, FaYoutube } from "react-icons/fa6";
 import Logo from "./Logo";
 
-function XLogo({ className = "h-4 w-4" }) {
+function XLogo() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
@@ -19,134 +13,74 @@ function XLogo({ className = "h-4 w-4" }) {
 export default function Footer() {
   return (
     <footer className="border-t border-base-300 bg-base-100">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-4">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1.2fr]">
+          <div>
             <Logo />
-            <p className="max-w-xs text-sm leading-relaxed text-base-content/70">
-              Verified home and online tuition batches across Bangladesh,
-              built to connect dedicated tutors with motivated students.
+            <p className="mt-4 max-w-sm text-sm leading-6 text-base-content/65">
+              A more thoughtful way to buy and sell pre-loved finds across Bangladesh.
+              Good things deserve another go.
             </p>
-            <div className="flex items-center gap-2.5 pt-1">
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="MentorLagbe on X"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-base-300 text-base-content/75 transition-colors hover:border-primary hover:text-primary"
-              >
-                <XLogo className="h-4 w-4" />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="MentorLagbe on Facebook"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-base-300 text-base-content/75 transition-colors hover:border-primary hover:text-primary"
-              >
-                <FaFacebookF className="h-4 w-4" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="MentorLagbe on LinkedIn"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-base-300 text-base-content/75 transition-colors hover:border-primary hover:text-primary"
-              >
-                <FaLinkedinIn className="h-4 w-4" />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="MentorLagbe on YouTube"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-base-300 text-base-content/75 transition-colors hover:border-primary hover:text-primary"
-              >
-                <FaYoutube className="h-4 w-4" />
-              </a>
+            <a
+              href="https://x.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Bechedaw.com on X"
+              className="mt-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-base-300 text-base-content/75 transition hover:border-primary hover:text-primary"
+            >
+              <XLogo />
+            </a>
+          </div>
+
+          <div>
+            <h2 className="font-heading text-sm font-bold">Explore</h2>
+            <ul className="mt-4 space-y-3 text-sm text-base-content/65">
+              <li><Link href="/" className="hover:text-primary">Home</Link></li>
+              <li><Link href="/listings" className="hover:text-primary">Browse listings</Link></li>
+              <li><Link href="/categories" className="hover:text-primary">Categories</Link></li>
+              <li><Link href="/about" className="hover:text-primary">About us</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="font-heading text-sm font-bold">Your account</h2>
+            <ul className="mt-4 space-y-3 text-sm text-base-content/65">
+              <li><Link href="/sign-up" className="hover:text-primary">Create an account</Link></li>
+              <li><Link href="/sign-in" className="hover:text-primary">Sign in</Link></li>
+              <li><Link href="/contact" className="hover:text-primary">Get in touch</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="font-heading text-sm font-bold">A little note</h2>
+            <p className="mt-4 text-sm leading-6 text-base-content/65">
+              Get the occasional update when the Bechedaw marketplace opens.
+              No spam, just good finds.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <label className="sr-only" htmlFor="newsletter-email">Email address</label>
+              <input
+                id="newsletter-email"
+                type="email"
+                placeholder="Your email"
+                className="input input-bordered input-sm min-w-0 flex-1 rounded-full"
+                disabled
+              />
+              <button type="button" className="btn btn-primary btn-sm rounded-full" disabled>
+                Soon
+              </button>
             </div>
-          </div>
-
-          <div>
-            <h3 className="font-heading text-sm font-bold text-base-content">
-              Platform
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-base-content/70">
-              <li>
-                <Link href="/" className="hover:text-primary transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/tuitions" className="hover:text-primary transition-colors">
-                  Browse Tuitions
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="hover:text-primary transition-colors">
-                  Pricing &amp; Pro Plans
-                </Link>
-              </li>
-              <li>
-                <Link href="/#how-it-works" className="hover:text-primary transition-colors">
-                  How It Works
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-heading text-sm font-bold text-base-content">
-              Accounts
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-base-content/70">
-              <li>
-                <Link href="/sign-up" className="hover:text-primary transition-colors">
-                  Create Account
-                </Link>
-              </li>
-              <li>
-                <Link href="/sign-in" className="hover:text-primary transition-colors">
-                  Sign In
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard/student" className="hover:text-primary transition-colors">
-                  Student Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard/tutor" className="hover:text-primary transition-colors">
-                  Tutor Dashboard
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-heading text-sm font-bold text-base-content">
-              Contact
-            </h3>
-            <ul className="mt-4 space-y-3 text-sm text-base-content/70">
-              <li className="flex items-start gap-2.5">
-                <FiMail className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>support@mentorlagbe.com</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <FiPhone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>+880 1700-000000</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <FiMapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>Dhanmondi 27, Dhaka 1209, Bangladesh</span>
-              </li>
-            </ul>
+            <p className="mt-2 text-xs text-base-content/50">Newsletter sign-up is coming soon.</p>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-base-300 pt-6 text-xs text-base-content/60 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} MentorLagbe. All rights reserved.</p>
-          <p>Built for students, tutors, and lifelong mentors.</p>
+        <div className="mt-12 flex flex-col gap-3 border-t border-base-300 pt-6 text-xs text-base-content/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Bechedaw.com. All rights reserved.</p>
+          <div className="flex flex-wrap gap-5">
+            <span className="flex items-center gap-2"><FiMail aria-hidden="true" /> hello@bechedaw.com</span>
+            <span className="flex items-center gap-2"><FiPhone aria-hidden="true" /> +880 1700-000000</span>
+            <span className="flex items-center gap-2"><FiMapPin aria-hidden="true" /> Dhaka, Bangladesh</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -39,7 +39,10 @@ export default async function SellerDashboardPage() {
         <h2 className="mt-5 font-heading text-2xl font-semibold">{content.title}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-base-content/65">{content.description}</p>
         {status === "approved" && (
-          <Link href="/dashboard/seller/listings" className="btn btn-primary mt-7 rounded-full px-6">Manage listings</Link>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/dashboard/seller/listings" className="btn btn-primary rounded-full px-6">Manage listings</Link>
+            <Link href="/dashboard/seller/sales" className="btn btn-outline rounded-full">Sales and shipping</Link>
+          </div>
         )}
         <Link href="/listings" className="btn btn-primary mt-7 rounded-full px-6">Browse listings</Link>
       </div>

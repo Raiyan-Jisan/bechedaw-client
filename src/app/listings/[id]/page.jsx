@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FiMapPin, FiEye } from "react-icons/fi";
-import { fetchListing } from "@/lib/marketplace-server";
+import { fetchListing, fetchListingReviews } from "@/lib/marketplace-server";
 import { formatBDT, formatDate } from "@/lib/format";
+import WishlistButton from "./WishlistButton";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export default async function ListingDetailPage({ params }) {
   }
   const { listing, seller } = data;
   const images = listing.images || [];
+  const reviewData = await fetchListingReviews(listing._id);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -49,6 +51,10 @@ export default async function ListingDetailPage({ params }) {
             <span className="inline-flex items-center gap-2"><FiMapPin aria-hidden="true" />{listing.location}</span>
             <span className="inline-flex items-center gap-2"><FiEye aria-hidden="true" />{listing.views} views</span>
           </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href={`/checkout/${listing._id}`} className="btn btn-primary rounded-full px-7">Buy now</Link>
+            <WishlistButton listingId={listing._id} />
+          </div>
           <div className="my-7 h-px bg-base-300" />
           <h2 className="font-heading text-xl font-semibold">About this find</h2>
           <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-base-content/70">{listing.description}</p>
@@ -72,6 +78,35 @@ export default async function ListingDetailPage({ params }) {
           </div>
         </aside>
       </div>
+      <section className="mt-14 border-t border-base-300 pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">From real buyers</p>
+            <h2 className="mt-2 font-heading text-2xl font-semibold">Reviews</h2>
+          </div>
+          {reviewData.total > 0 && (
+            <p className="text-sm text-base-content/60">
+              {reviewData.total} {reviewData.total === 1 ? "review" : "reviews"}
+            </p>
+          )}
+        </div>
+        {reviewData.reviews.length === 0 ? (
+          <p className="mt-5 rounded-2xl border border-dashed border-base-300 p-6 text-sm text-base-content/60">No buyer reviews yet.</p>
+        ) : (
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {reviewData.reviews.map((review) => (
+              <article key={review._id} className="rounded-2xl border border-base-300 bg-base-100 p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-semibold">{review.buyerName}</h3>
+                  <span className="badge badge-warning">{review.rating} / 5</span>
+                </div>
+                {review.comment && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-base-content/70">{review.comment}</p>}
+                <p className="mt-3 text-xs text-base-content/50">{formatDate(review.createdAt)}</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </section>
   );
 }

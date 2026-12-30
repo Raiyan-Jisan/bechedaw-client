@@ -18,6 +18,7 @@ export default async function AdminSellersPage() {
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href="/dashboard/admin/listings" className="btn btn-outline btn-sm rounded-full">Manage listings</Link>
         <Link href="/dashboard/admin/categories" className="btn btn-outline btn-sm rounded-full">Manage categories</Link>
+        <Link href="/dashboard/admin/orders" className="btn btn-outline btn-sm rounded-full">Orders and refunds</Link>
       </div>
       <SellerApplicationsQueue />
     </section>

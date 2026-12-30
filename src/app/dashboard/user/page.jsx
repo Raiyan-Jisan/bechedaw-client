@@ -31,6 +31,8 @@ export default async function UserDashboardPage() {
       )}
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/listings" className="btn btn-primary rounded-full px-6">Explore listings</Link>
+        <Link href="/dashboard/user/orders" className="btn btn-outline rounded-full border-base-300 px-6">My orders</Link>
+        <Link href="/dashboard/user/wishlist" className="btn btn-outline rounded-full border-base-300 px-6">Wishlist</Link>
         {user.sellerStatus !== "pending" && (
           <Link href="/dashboard/user/become-seller" className="btn btn-outline rounded-full border-base-300 px-6">
             Become a seller

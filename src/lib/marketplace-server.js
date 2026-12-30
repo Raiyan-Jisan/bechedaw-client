@@ -37,3 +37,8 @@ export async function fetchListing(id) {
   const data = await getJson(`/api/listings/${encodeURIComponent(id)}`);
   return data;
 }
+
+export async function fetchListingReviews(id) {
+  const data = await getJson(`/api/reviews/listing/${encodeURIComponent(id)}?page=1&limit=8`);
+  return data;
+}

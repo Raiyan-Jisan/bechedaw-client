@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getServerUser } from "@/lib/auth-server";
 import SellerApplicationsQueue from "./SellerApplicationsQueue";
 
@@ -14,6 +15,10 @@ export default async function AdminSellersPage() {
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">Admin</p>
       <h1 className="mt-3 font-heading text-4xl font-semibold">Seller applications</h1>
       <p className="mt-3 text-sm text-base-content/65">Review applications, inspect identity documents, and approve or reject seller access.</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <Link href="/dashboard/admin/listings" className="btn btn-outline btn-sm rounded-full">Manage listings</Link>
+        <Link href="/dashboard/admin/categories" className="btn btn-outline btn-sm rounded-full">Manage categories</Link>
+      </div>
       <SellerApplicationsQueue />
     </section>
   );

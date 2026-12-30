@@ -1,40 +1,122 @@
 # Bechedaw.com
 
-Bechedaw.com is a community marketplace for buying and selling pre-loved
-goods in Bangladesh. This repository contains the Next.js App Router client
-and Better Auth integration; the Express API is maintained separately in
-`server/`.
+Bechedaw.com is a community marketplace for buying and selling useful,
+pre-loved goods in Bangladesh.
 
-## Current foundation
+**Live URL:** `https://<your-production-domain>`
 
-- Bechedaw visual identity with forest green, saffron, warm off-white, Outfit,
-  and Inter
-- Responsive navigation, marketplace search entry point, category overview,
-  and footer
-- Better Auth email/password setup with Buyer (`user`) and Seller (`seller`)
-  role validation in the user creation hook
-- Buyer/Seller registration with name, six-character mixed-case passwords,
-  optional ImgBB profile image, and pending seller state
-- Existing buyers can submit a business application and identity document;
-  seller and admin views show application status and review actions
-- Cookie-only dashboard route protection and MongoDB user enrichment
-- Express API helper and shared loading, error, and 404 UI
+## Features
 
-Marketplace listings, orders, seller tools, and full dashboards are being
-delivered in later stages.
+- Browse, search, filter, and paginate active listings and categories.
+- Buyer and seller registration, seller application review, and role-aware dashboards.
+- Seller listing management and administrator moderation.
+- BDT-priced orders with Stripe Checkout, delivery tracking, and buyer reviews.
+- Wishlist, dashboard notifications, aggregation-based analytics, and admin tools.
+- Grounded Bechedaw Assistant that retrieves current public listings before responding.
 
-Identity documents are stored as private MongoDB binary data and are exposed
-only through the admin-authorized application review endpoint. They are not
-sent to the public ImgBB image host.
+## Stack
+
+- Next.js 16 App Router, React 19, JavaScript, Tailwind CSS 4, daisyUI 5.
+- Better Auth for client authentication; MongoDB-backed users and marketplace data.
+- Express 5 API, MongoDB Node.js driver, jose JWT/JWKS verification.
+- Stripe Checkout for payment processing and Google GenAI for the optional assistant.
+- Outfit and Inter fonts, Framer Motion, React Icons, react-hot-toast.
+
+## Repositories and layout
+
+The client and server are separate Git repositories; run commands from the
+relevant directory.
+
+```text
+client/
+  src/app/                 App Router pages and dashboard screens
+  src/app/components/      Shared navigation, footer, and assistant
+  src/lib/                 Auth, API, formatting, and Mongo helpers
+  public/                  Static assets
+server/
+  src/modules/             Express route/controller/service/model modules
+  src/config/              Environment, MongoDB, and Stripe setup
+  src/middlewares/         JWT verification and role gates
+  server.js                Local HTTP server
+```
 
 ## Run locally
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local` and fill in the values.
-3. Start the Express API in `server/`.
-4. Run `npm run dev`.
+1. In `server/`, run `npm install`, copy `.env.example` to `.env`, and set the
+   required variables.
+2. In `client/`, run `npm install`, copy `.env.example` to `.env.local`, and
+   set the required variables.
+3. Start the API with `npm run dev` in `server/`.
+4. In a separate terminal, run `npm run dev` in `client/`.
+5. Optionally run `npm run seed` in `server/` to add eight categories,
+   fourteen approved listings, and demo seller records.
+
+Never commit `.env`, `.env.local`, or other secret-bearing environment files.
+The seed creates no password accounts.
 
 ## Environment variable names
 
-`BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `MONGODB_URI`, `MONGODB_DATABASE`,
-`NEXT_PUBLIC_SERVER_URL`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`.
+Client: `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `MONGODB_URI`,
+`MONGODB_DATABASE`, `NEXT_PUBLIC_SERVER_URL`, `GOOGLE_CLIENT_ID`, and
+`GOOGLE_CLIENT_SECRET`.
+
+Server: `PORT`, `NODE_ENV`, `MONGODB_URI`, `MONGODB_DATABASE`, `CLIENT_URL`,
+`JWT_ISSUER`, `JWT_AUDIENCE`, `IMGBB_API_KEY`, `STRIPE_SECRET_KEY`,
+`BDT_PER_USD`, `GEMINI_API_KEY`, and `GEMINI_MODEL`. `GEMINI_MODEL` defaults
+to `gemini-2.5-flash`. JWT issuer/audience default to `CLIENT_URL`; do not
+set localhost values in production.
+
+## Roles and local test accounts
+
+- Buyer: `user`; can browse, order, review delivered purchases, and maintain a wishlist.
+- Seller: `seller`; seller tools are protected until `sellerStatus` is `approved`.
+- Admin: `admin`; created by changing a local test user's role directly in MongoDB,
+  never through public registration.
+
+Create test accounts with addresses you control. The seed contains demo seller
+profiles but no sign-in credentials. Fill these placeholders locally:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `<admin-test-email>` | `<set-locally>` |
+| Buyer | `<buyer-test-email>` | `<set-locally>` |
+| Seller | `<seller-test-email>` | `<set-locally>` |
+
+## API overview
+
+The Express API is rooted at `NEXT_PUBLIC_SERVER_URL`. Public resources include
+`GET /api/categories`, `GET /api/listings`, listing reviews, featured reviews,
+and `POST /api/assistant/chat`. Authenticated resources include user profiles,
+seller applications, seller listing tools, wishlist, notifications, and
+buyer/seller/admin dashboards. Orders and payments are served by
+`/api/orders` and `/api/payments`; admin management routes are under the
+corresponding `/admin` resource paths.
+
+## Stripe flow (no webhooks)
+
+The API reads the listing price from MongoDB when creating an order and
+Checkout Session. Stripe Checkout charges in USD using
+`ceil(priceBdt / BDT_PER_USD)` (minimum USD 1; default conversion 120 BDT/USD).
+The success page asks the API to retrieve and verify the Stripe session,
+metadata, buyer, amount, and currency. The server transactionally records the
+payment and order and marks the listing sold. There are no webhooks; a cancel
+returns the buyer to a retryable pending order.
+
+## Four implementation challenges
+
+1. **Trustworthy roles:** Better Auth creates only buyers and pending sellers;
+   the Express API verifies JWTs and reads role/ban status from MongoDB.
+2. **Marketplace lifecycle:** Listings move through seller submission and
+   admin review while public filtering and pagination stay database-backed.
+3. **Payment integrity:** Server-side Stripe verification and conditional
+   MongoDB updates prevent client-supplied prices and duplicate sales.
+4. **Useful data and assistance:** Aggregation pipelines power dashboards;
+   the assistant searches available listings first, returns verified listing
+   cards, and sends Gemini bounded marketplace-intent summaries rather than
+   raw chat history.
+
+## Main packages
+
+`next`, `react`, `react-dom`, `better-auth`, `@better-auth/mongo-adapter`,
+`mongodb`, `tailwindcss`, `daisyui`, `framer-motion`, `react-icons`,
+`react-hot-toast`, and `sweetalert2`.

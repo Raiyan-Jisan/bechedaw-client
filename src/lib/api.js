@@ -33,6 +33,7 @@ export async function apiRequest(path, options = {}) {
     headers: customHeaders = {},
     auth = true,
     isFormData = false,
+    responseType = "json",
   } = options;
 
   const headers = { ...customHeaders };
@@ -55,6 +56,10 @@ export async function apiRequest(path, options = {}) {
     body: payload,
     cache: "no-store",
   });
+
+  if (responseType === "blob" && response.ok) {
+    return response.blob();
+  }
 
   const text = await response.text();
   let data = null;

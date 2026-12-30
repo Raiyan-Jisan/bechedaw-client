@@ -1,8 +1,8 @@
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
-import { getDbHandle } from "./mongodb";
+import { getDb, getDbHandle } from "./mongodb";
 
 const ALLOWED_SIGNUP_ROLES = new Set(["user", "seller"]);
 
@@ -30,6 +30,22 @@ let authInstance = null;
 export function getAuth() {
   if (!authInstance) {
     authInstance = betterAuth({
+      hooks: {
+        before: createAuthMiddleware(async (context) => {
+          if (context.path !== "/sign-up/email") return;
+          const password = context.body?.password;
+          if (
+            typeof password !== "string" ||
+            password.length < 6 ||
+            !/[a-z]/.test(password) ||
+            !/[A-Z]/.test(password)
+          ) {
+            throw new APIError("BAD_REQUEST", {
+              message: "Password must be at least 6 characters and include uppercase and lowercase letters.",
+            });
+          }
+        }),
+      },
       baseURL,
       secret: process.env.BETTER_AUTH_SECRET,
       trustedOrigins: [baseURL],
@@ -58,6 +74,12 @@ export function getAuth() {
             type: "boolean",
             required: false,
             defaultValue: false,
+            input: false,
+          },
+          profileImage: {
+            type: "string",
+            required: false,
+            defaultValue: "",
             input: false,
           },
           phone: {
@@ -94,16 +116,23 @@ export function getAuth() {
                 typeof user.role === "string" && user.role.trim()
                   ? user.role.trim().toLowerCase()
                   : "user";
+              const name = typeof user.name === "string" ? user.name.trim() : "";
 
               if (!ALLOWED_SIGNUP_ROLES.has(requestedRole)) {
                 throw new APIError("BAD_REQUEST", {
                   message: "Invalid role. Only Buyer or Seller accounts can sign up.",
                 });
               }
+              if (name.length < 2) {
+                throw new APIError("BAD_REQUEST", {
+                  message: "Name must be at least 2 characters.",
+                });
+              }
 
               return {
                 data: {
                   ...user,
+                  name,
                   role: requestedRole,
                   sellerStatus: requestedRole === "seller" ? "pending" : null,
                   isBanned: false,
@@ -115,6 +144,33 @@ export function getAuth() {
                 },
               };
             },
+          },
+          after: async (user) => {
+            if (user.role !== "seller") return;
+            if (typeof user.id !== "string" || !user.id) {
+              throw new Error("Cannot create seller application without a user ID");
+            }
+
+            const db = await getDb();
+            await db.collection("sellerApplications").updateOne(
+              { userId: user.id, applicationType: "registration", status: "pending" },
+              {
+                $setOnInsert: {
+                  userId: user.id,
+                  userName: user.name,
+                  userEmail: user.email,
+                  businessName: "",
+                  businessDescription: "",
+                  applicationType: "registration",
+                  status: "pending",
+                  documentType: null,
+                  documentSize: 0,
+                  createdAt: new Date(),
+                  updatedAt: new Date(),
+                },
+              },
+              { upsert: true },
+            );
           },
           update: {
             before: async (data) => {

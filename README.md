@@ -13,11 +13,19 @@ and Better Auth integration; the Express API is maintained separately in
   and footer
 - Better Auth email/password setup with Buyer (`user`) and Seller (`seller`)
   role validation in the user creation hook
+- Buyer/Seller registration with name, six-character mixed-case passwords,
+  optional ImgBB profile image, and pending seller state
+- Existing buyers can submit a business application and identity document;
+  seller and admin views show application status and review actions
 - Cookie-only dashboard route protection and MongoDB user enrichment
 - Express API helper and shared loading, error, and 404 UI
 
 Marketplace listings, orders, seller tools, and full dashboards are being
 delivered in later stages.
+
+Identity documents are stored as private MongoDB binary data and are exposed
+only through the admin-authorized application review endpoint. They are not
+sent to the public ImgBB image host.
 
 ## Run locally
 

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/auth-server";
+import DashboardOverview from "@/app/dashboard/DashboardOverview";
 
 export const dynamic = "force-dynamic";
 
 export default async function UserDashboardPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role === "admin") redirect("/dashboard/admin/sellers");
+  if (user.role === "admin") redirect("/dashboard");
   if (user.role === "seller") redirect("/dashboard/seller");
 
   return (
@@ -38,6 +39,9 @@ export default async function UserDashboardPage() {
             Become a seller
           </Link>
         )}
+      </div>
+      <div className="mt-10">
+        <DashboardOverview role="buyer" />
       </div>
     </section>
   );

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { formatBDT, formatDate } from "@/lib/format";
 import { apiRequest } from "@/lib/api";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import Link from "next/link";
 
 function ReviewForm({ order, onSubmitted }) {
   const [rating, setRating] = useState("5");
@@ -47,12 +49,22 @@ export default function OrdersPanel({ kind }) {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState("");
+  const [adminSearch, setAdminSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [paymentStatus, setPaymentStatus] = useState("all");
+  const debouncedSearch = useDebouncedValue(adminSearch);
   const endpoint = kind === "buyer" ? "/api/orders/mine" : kind === "seller" ? "/api/orders/seller" : "/api/orders/admin";
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await apiRequest(`${endpoint}?page=${page}&limit=8`);
+      const params = new URLSearchParams({ page: String(page), limit: "8" });
+      if (kind === "admin") {
+        params.set("search", debouncedSearch);
+        params.set("status", status);
+        params.set("paymentStatus", paymentStatus);
+      }
+      const data = await apiRequest(`${endpoint}?${params}`);
       setOrders(data.orders || []);
       setTotalPages(data.totalPages || 0);
     } catch (error) {
@@ -60,8 +72,9 @@ export default function OrdersPanel({ kind }) {
     } finally {
       setLoading(false);
     }
-  }, [endpoint, page]);
+  }, [debouncedSearch, endpoint, kind, page, paymentStatus, status]);
 
+  useEffect(() => { setPage(1); }, [debouncedSearch, status, paymentStatus]);
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
@@ -111,13 +124,26 @@ export default function OrdersPanel({ kind }) {
   if (loading) {
     return <div className="mt-8 space-y-3" aria-busy="true">{[1, 2, 3].map((item) => <div key={item} className="skeleton h-40 rounded-2xl" />)}</div>;
   }
-  if (orders.length === 0) {
+  if (orders.length === 0 && kind !== "admin") {
     return <div className="mt-8 rounded-3xl border border-dashed border-base-300 bg-base-100 px-6 py-14 text-center"><h2 className="font-heading text-2xl font-semibold">No orders yet.</h2></div>;
   }
 
   return (
     <div className="mt-8 space-y-4">
-      {orders.map((order) => (
+      {kind === "admin" && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-100 p-4 sm:flex-row">
+          <input value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} className="input input-bordered w-full sm:max-w-sm" placeholder="Search listing, buyer, or seller" aria-label="Search orders" />
+          <select value={status} onChange={(event) => setStatus(event.target.value)} className="select select-bordered" aria-label="Filter by order status">
+            {["all", "pending", "confirmed", "shipped", "delivered", "refunded", "cancelled"].map((value) => <option key={value} value={value}>{value === "all" ? "All order statuses" : value}</option>)}
+          </select>
+          <select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)} className="select select-bordered" aria-label="Filter by payment status">
+            {["all", "pending", "paid", "refunded", "failed"].map((value) => <option key={value} value={value}>{value === "all" ? "All payment statuses" : value}</option>)}
+          </select>
+        </div>
+      )}
+      {orders.length === 0
+        ? <div className="rounded-3xl border border-dashed border-base-300 bg-base-100 px-6 py-14 text-center"><h2 className="font-heading text-2xl font-semibold">No matching orders.</h2></div>
+        : orders.map((order) => (
         <article key={order._id} className="rounded-3xl border border-base-300 bg-base-100 p-5 sm:p-6">
           <div className="flex flex-col gap-5 sm:flex-row">
             <div className="h-28 w-full shrink-0 overflow-hidden rounded-2xl bg-base-200 sm:w-36">
@@ -127,6 +153,7 @@ export default function OrdersPanel({ kind }) {
               <h2 className="font-heading text-xl font-semibold">{order.listingTitle}</h2>
               <p className="mt-1 font-semibold text-primary">{formatBDT(order.priceBdt)}</p>
               <p className="mt-2 text-xs text-base-content/55">Order {order._id} · {formatDate(order.createdAt)}</p>
+              {kind === "buyer" && <Link href={`/dashboard/user/orders/${encodeURIComponent(order._id)}`} className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">View order details</Link>}
               <div className="mt-3 flex flex-wrap gap-2">
                 <span className="badge badge-outline capitalize">{order.status}</span>
                 <span className={`badge ${order.paymentStatus === "paid" ? "badge-success" : order.paymentStatus === "refunded" ? "badge-error" : "badge-warning"} capitalize`}>Payment {order.paymentStatus}</span>
@@ -168,7 +195,7 @@ export default function OrdersPanel({ kind }) {
               : <ReviewForm order={order} onSubmitted={loadOrders} />
           )}
         </article>
-      ))}
+        ))}
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
           <button type="button" className="btn btn-outline btn-sm" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1}>Previous</button>

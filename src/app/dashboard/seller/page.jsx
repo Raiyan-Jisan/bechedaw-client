@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/auth-server";
+import DashboardOverview from "@/app/dashboard/DashboardOverview";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ const STATUS_COPY = {
 export default async function SellerDashboardPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role === "admin") redirect("/dashboard/admin/sellers");
+  if (user.role === "admin") redirect("/dashboard");
   if (user.role !== "seller") redirect("/dashboard/user/become-seller");
 
   const status = user.sellerStatus || "pending";
@@ -44,6 +45,7 @@ export default async function SellerDashboardPage() {
             <Link href="/dashboard/seller/sales" className="btn btn-outline rounded-full">Sales and shipping</Link>
           </div>
         )}
+        {status === "approved" && <div className="mt-10"><DashboardOverview role="seller" /></div>}
         <Link href="/listings" className="btn btn-primary mt-7 rounded-full px-6">Browse listings</Link>
       </div>
     </section>

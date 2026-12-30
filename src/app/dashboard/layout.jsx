@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/auth-server";
+import NotificationBell from "./NotificationBell";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +61,10 @@ export default async function DashboardLayout({ children }) {
           ))}
         </nav>
       </aside>
-      <main className="min-w-0">{children}</main>
+      <main className="min-w-0">
+        <div className="mb-3 flex justify-end"><NotificationBell role={user.role} /></div>
+        {children}
+      </main>
     </div>
   );
 }

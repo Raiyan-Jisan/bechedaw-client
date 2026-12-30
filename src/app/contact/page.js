@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import ContactForm from "./ContactForm";
 
 export default function ContactPage() {
   return (
@@ -7,9 +8,11 @@ export default function ContactPage() {
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">We're here to help</p>
       <h1 className="mt-3 font-heading text-4xl font-semibold sm:text-5xl">Say hello.</h1>
       <p className="mt-4 max-w-xl text-sm leading-6 text-base-content/65">
-        Bechedaw is getting ready for its first finds. Have a question or want to hear when we open? Reach out anytime.
+        Questions about a listing, an order, or selling on Bechedaw? We’re happy to hear from you.
       </p>
-      <div className="mt-9 grid gap-4 sm:grid-cols-3">
+      <div className="mt-9 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <ContactForm />
+        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
         <a href="mailto:hello@bechedaw.com" className="rounded-2xl border border-base-300 bg-base-100 p-5 hover:border-primary/30">
           <FiMail className="h-5 w-5 text-primary" aria-hidden="true" />
           <p className="mt-4 font-heading font-semibold">Email us</p>
@@ -24,6 +27,7 @@ export default function ContactPage() {
           <FiMapPin className="h-5 w-5 text-primary" aria-hidden="true" />
           <p className="mt-4 font-heading font-semibold">Based in Bangladesh</p>
           <p className="mt-1 text-sm text-base-content/60">Dhaka, Bangladesh</p>
+        </div>
         </div>
       </div>
       <p className="mt-8 text-sm text-base-content/60">Want a note when Bechedaw is ready? <Link href="/sign-up" className="font-semibold text-primary hover:underline">Join the community.</Link></p>

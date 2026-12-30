@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ToasterProvider from "./components/ToasterProvider";
+import AssistantChatWidget from "./components/AssistantChatWidget";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
         <Navbar />
         <main className="grow">{children}</main>
         <Footer />
+        <AssistantChatWidget />
         <ToasterProvider />
       </body>
     </html>

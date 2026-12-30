@@ -6,12 +6,12 @@ export default function AboutPage() {
         Good things deserve another go.
       </h1>
       <p className="mt-6 max-w-2xl text-base leading-7 text-base-content/70">
-        Bechedaw.com is being built as a welcoming marketplace for people across Bangladesh to buy and sell useful, pre-loved things. We believe a good find can make someone's day — and passing something along can feel just as good.
+        Bechedaw.com is a community marketplace for people across Bangladesh to buy and sell useful, pre-loved things. A good find can make someone’s day, and passing something along can feel just as good.
       </p>
       <div className="mt-10 rounded-3xl bg-primary p-8 text-primary-content sm:p-10">
-        <h2 className="font-heading text-2xl font-semibold">A more thoughtful way to pass it on.</h2>
+        <h2 className="font-heading text-2xl font-semibold">Buy thoughtfully. Sell simply. Pass it on.</h2>
         <p className="mt-3 max-w-xl text-sm leading-6 text-white/75">
-          We're laying the groundwork for a local marketplace centered on useful finds, clear listings, and real community connections.
+          Browse listings with clear photos, condition, location, and BDT prices. Sellers can share items with buyers, and buyers can follow an order through delivery and leave a review.
         </p>
       </div>
     </section>

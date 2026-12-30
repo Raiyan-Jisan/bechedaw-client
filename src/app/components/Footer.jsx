@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 import Logo from "./Logo";
+import NewsletterForm from "./NewsletterForm";
 
 function XLogo() {
   return (
@@ -39,6 +40,7 @@ export default function Footer() {
               <li><Link href="/listings" className="hover:text-primary">Browse listings</Link></li>
               <li><Link href="/categories" className="hover:text-primary">Categories</Link></li>
               <li><Link href="/about" className="hover:text-primary">About us</Link></li>
+              <li><Link href="/terms" className="hover:text-primary">Terms of use</Link></li>
             </ul>
           </div>
 
@@ -46,6 +48,7 @@ export default function Footer() {
             <h2 className="font-heading text-sm font-bold">Your account</h2>
             <ul className="mt-4 space-y-3 text-sm text-base-content/65">
               <li><Link href="/sign-up" className="hover:text-primary">Create an account</Link></li>
+              <li><Link href="/become-seller" className="hover:text-primary">Start selling</Link></li>
               <li><Link href="/sign-in" className="hover:text-primary">Sign in</Link></li>
               <li><Link href="/contact" className="hover:text-primary">Get in touch</Link></li>
             </ul>
@@ -57,20 +60,8 @@ export default function Footer() {
               Get the occasional update when the Bechedaw marketplace opens.
               No spam, just good finds.
             </p>
-            <div className="mt-4 flex gap-2">
-              <label className="sr-only" htmlFor="newsletter-email">Email address</label>
-              <input
-                id="newsletter-email"
-                type="email"
-                placeholder="Your email"
-                className="input input-bordered input-sm min-w-0 flex-1 rounded-full"
-                disabled
-              />
-              <button type="button" className="btn btn-primary btn-sm rounded-full" disabled>
-                Soon
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-base-content/50">Newsletter sign-up is coming soon.</p>
+            <NewsletterForm />
+            <p className="mt-2 text-xs text-base-content/50">Sign-up is a preview and isn’t connected to a mailing list yet.</p>
           </div>
         </div>
 

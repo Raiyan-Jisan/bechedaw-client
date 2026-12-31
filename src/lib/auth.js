@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
-import { getDb, getDbHandle } from "./mongodb";
+import { getDb, getDbHandle } from "./mongodb.js";
 
 const ALLOWED_SIGNUP_ROLES = new Set(["user", "seller"]);
 

@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { FiMapPin, FiEye } from "react-icons/fi";
 import { fetchListing, fetchListingReviews } from "@/lib/marketplace-server";
 import { formatBDT, formatDate } from "@/lib/format";
+import { getServerUser } from "@/lib/auth-server";
 import WishlistButton from "./WishlistButton";
 
 export const dynamic = "force-dynamic";
 
 export default async function ListingDetailPage({ params }) {
   const { id } = await params;
+  const user = await getServerUser();
   let data;
   try {
     data = await fetchListing(id);
@@ -52,8 +54,12 @@ export default async function ListingDetailPage({ params }) {
             <span className="inline-flex items-center gap-2"><FiEye aria-hidden="true" />{listing.views} views</span>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={`/checkout/${listing._id}`} className="btn btn-primary rounded-full px-7">Buy now</Link>
-            <WishlistButton listingId={listing._id} />
+            {user?.role !== "admin" && (
+              <>
+                <Link href={`/checkout/${listing._id}`} className="btn btn-primary rounded-full px-7">Buy now</Link>
+                <WishlistButton listingId={listing._id} />
+              </>
+            )}
           </div>
           <div className="my-7 h-px bg-base-300" />
           <h2 className="font-heading text-xl font-semibold">About this find</h2>

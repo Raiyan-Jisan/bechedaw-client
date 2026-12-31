@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function CheckoutPage({ params }) {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role !== "user") redirect("/dashboard");
+  if (!["user", "seller"].includes(user.role)) redirect("/dashboard");
 
   const { id } = await params;
   let data;

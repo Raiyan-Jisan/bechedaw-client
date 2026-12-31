@@ -53,7 +53,9 @@ export default function OrdersPanel({ kind }) {
   const [status, setStatus] = useState("all");
   const [paymentStatus, setPaymentStatus] = useState("all");
   const debouncedSearch = useDebouncedValue(adminSearch);
-  const endpoint = kind === "buyer" ? "/api/orders/mine" : kind === "seller" ? "/api/orders/seller" : "/api/orders/admin";
+  const isBuyerView = kind === "buyer" || kind === "purchases";
+  const isSellerView = kind === "seller";
+  const endpoint = isBuyerView ? "/api/orders/mine" : isSellerView ? "/api/orders/seller" : "/api/orders/admin";
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -153,18 +155,18 @@ export default function OrdersPanel({ kind }) {
               <h2 className="font-heading text-xl font-semibold">{order.listingTitle}</h2>
               <p className="mt-1 font-semibold text-primary">{formatBDT(order.priceBdt)}</p>
               <p className="mt-2 text-xs text-base-content/55">Order {order._id} · {formatDate(order.createdAt)}</p>
-              {kind === "buyer" && <Link href={`/dashboard/user/orders/${encodeURIComponent(order._id)}`} className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">View order details</Link>}
+              {isBuyerView && <Link href={`/dashboard/user/orders/${encodeURIComponent(order._id)}`} className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">View order details</Link>}
               <div className="mt-3 flex flex-wrap gap-2">
                 <span className="badge badge-outline capitalize">{order.status}</span>
                 <span className={`badge ${order.paymentStatus === "paid" ? "badge-success" : order.paymentStatus === "refunded" ? "badge-error" : "badge-warning"} capitalize`}>Payment {order.paymentStatus}</span>
               </div>
-              {kind === "buyer" && (
+              {isBuyerView && (
                 <p className="mt-3 text-xs text-base-content/60">Seller: {order.sellerName || order.sellerEmail}</p>
               )}
-              {kind === "seller" && (
+              {isSellerView && (
                 <p className="mt-3 text-xs text-base-content/60">Buyer: {order.buyerName} · {order.buyerEmail}</p>
               )}
-              {(kind === "buyer" || kind === "seller") && order.shippingAddress && (
+              {(isBuyerView || isSellerView) && order.shippingAddress && (
                 <details className="mt-3 text-xs text-base-content/60">
                   <summary className="cursor-pointer font-semibold">Shipping address</summary>
                   <p className="mt-2 leading-5">
@@ -175,13 +177,13 @@ export default function OrdersPanel({ kind }) {
               )}
             </div>
             <div className="flex shrink-0 flex-wrap items-start gap-2">
-              {kind === "buyer" && order.status === "pending" && order.paymentStatus === "pending" && (
+              {isBuyerView && order.status === "pending" && order.paymentStatus === "pending" && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => act(order, "retry")} disabled={workingId === order._id}>Retry payment</button>
               )}
-              {kind === "seller" && order.status === "confirmed" && order.paymentStatus === "paid" && (
+              {isSellerView && order.status === "confirmed" && order.paymentStatus === "paid" && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => act(order, "shipped")} disabled={workingId === order._id}>Mark shipped</button>
               )}
-              {kind === "buyer" && order.status === "shipped" && order.paymentStatus === "paid" && (
+              {isBuyerView && order.status === "shipped" && order.paymentStatus === "paid" && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => act(order, "delivered")} disabled={workingId === order._id}>Mark delivered</button>
               )}
               {kind === "admin" && order.paymentStatus === "paid" && (
@@ -189,7 +191,7 @@ export default function OrdersPanel({ kind }) {
               )}
             </div>
           </div>
-          {kind === "buyer" && order.status === "delivered" && order.paymentStatus === "paid" && (
+          {isBuyerView && order.status === "delivered" && order.paymentStatus === "paid" && (
             order.reviewed
               ? <p className="mt-4 text-sm font-semibold text-success">Review submitted</p>
               : <ReviewForm order={order} onSubmitted={loadOrders} />

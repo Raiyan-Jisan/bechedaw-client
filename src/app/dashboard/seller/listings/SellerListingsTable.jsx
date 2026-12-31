@@ -77,7 +77,7 @@ export default function SellerListingsTable() {
                   <span className={`badge ${statusClass[listing.status] || "badge-ghost"} capitalize`}>{listing.status}</span>
                 </div>
                 <p className="mt-1 text-sm font-semibold text-primary">{formatBDT(listing.price)}</p>
-                <p className="mt-1 text-xs text-base-content/55">{listing.categorySlug.replaceAll("-", " ")} · Updated {formatDate(listing.updatedAt)}</p>
+                <p className="mt-1 text-xs text-base-content/55">{listing.categorySlug.replaceAll("-", " ")} · {listing.views || 0} views · Created {formatDate(listing.createdAt)} · Updated {formatDate(listing.updatedAt)}</p>
               </div>
               <div className="flex shrink-0 gap-2">
                 {listing.status !== "sold" && (

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiRequest } from "@/lib/api";
 
-const EMPTY_FORM = { name: "", slug: "", description: "" };
+const EMPTY_FORM = { name: "", slug: "", description: "", image: "", isActive: true };
 
 export default function CategoriesManager() {
   const [categories, setCategories] = useState([]);
@@ -47,6 +47,8 @@ export default function CategoriesManager() {
       name: category.name || "",
       slug: category.slug || "",
       description: category.description || "",
+      image: category.image || "",
+      isActive: category.isActive !== false,
     });
     document.getElementById("category-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -111,6 +113,14 @@ export default function CategoriesManager() {
         <label className="form-control mt-4">
           <span className="label-text mb-1.5 text-sm font-semibold">Description</span>
           <textarea name="description" value={form.description} onChange={updateForm} maxLength={300} rows={4} className="textarea textarea-bordered w-full" />
+        </label>
+        <label className="form-control mt-4">
+          <span className="label-text mb-1.5 text-sm font-semibold">Image URL</span>
+          <input name="image" type="url" value={form.image} onChange={updateForm} maxLength={500} className="input input-bordered w-full" placeholder="https://..." />
+        </label>
+        <label className="label mt-4 cursor-pointer justify-start gap-3">
+          <input type="checkbox" className="checkbox checkbox-primary" checked={form.isActive} onChange={(event) => setForm((current) => ({ ...current, isActive: event.target.checked }))} />
+          <span className="label-text font-semibold">Active category</span>
         </label>
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="submit" className="btn btn-primary rounded-full px-6" disabled={working}>

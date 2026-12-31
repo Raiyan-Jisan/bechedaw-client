@@ -27,6 +27,11 @@ export default async function CategoriesPage() {
               href={`/categories/${encodeURIComponent(category.slug)}`}
               className="group rounded-3xl border border-base-300 bg-base-100 p-5 transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
             >
+              {category.image && (
+                <div className="mb-4 aspect-[16/9] overflow-hidden rounded-2xl bg-base-200">
+                  <img src={category.image} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                </div>
+              )}
               <p className="text-xs font-bold uppercase tracking-widest text-accent">{category.slug.replaceAll("-", " ")}</p>
               <h2 className="mt-5 font-heading text-xl font-semibold">{category.name}</h2>
               <p className="mt-2 min-h-12 text-sm leading-6 text-base-content/60">{category.description}</p>

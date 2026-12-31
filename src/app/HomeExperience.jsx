@@ -28,9 +28,11 @@ const categoryTints = [
   "bg-[#e9ede0] text-[#637142]",
 ];
 const reasons = [
-  { title: "Keep good things moving", text: "A useful item can find another person who will love it." },
-  { title: "Shop with local context", text: "Browse real listings shared by people and sellers in Bangladesh." },
-  { title: "A simpler marketplace", text: "Clear listing details and a straightforward checkout keep the process human." },
+  { title: "Verified Sellers", text: "Seller accounts are reviewed and approved before they can start trading." },
+  { title: "Moderated Listings", text: "Marketplace listings are checked by admins before they become public." },
+  { title: "Secure Payments", text: "Stripe checkout and server-side payment verification protect transactions." },
+  { title: "Community Reviews", text: "Buyers leave reviews after delivered, paid orders." },
+  { title: "AI Shopping Assistant", text: "Find matching listings and get answers about buying and selling." },
 ];
 const steps = [
   { number: "01", title: "Find a good thing", text: "Search the marketplace or explore categories." },
@@ -119,7 +121,11 @@ export default function HomeExperience() {
               return (
                 <Reveal key={category._id} delay={index * 0.035} reducedMotion={reducedMotion}>
                   <Link href={`/listings?category=${encodeURIComponent(category.slug)}`} className="group flex h-full items-center gap-4 rounded-2xl border border-base-300/80 bg-base-100 p-4 transition hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5">
-                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${categoryTints[index % categoryTints.length]}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+                    {category.image ? (
+                      <img src={category.image} alt="" className="h-12 w-12 shrink-0 rounded-2xl object-cover" />
+                    ) : (
+                      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${categoryTints[index % categoryTints.length]}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+                    )}
                     <span className="min-w-0"><span className="block font-heading text-sm font-semibold">{category.name}</span><span className="mt-1 block text-xs text-base-content/55">{category.description || "Browse local finds"}</span></span>
                     <FiArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-base-content/35 transition group-hover:text-primary" aria-hidden="true" />
                   </Link>
@@ -141,14 +147,17 @@ export default function HomeExperience() {
               const image = listing.images?.[0];
               return (
                 <Reveal key={listing._id} delay={index * 0.04} reducedMotion={reducedMotion}>
-                  <Link href={`/listings/${listing._id}`} className="group block h-full overflow-hidden rounded-2xl border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:shadow-lg">
+                  <Link href={`/listings/${listing._id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 transition hover:-translate-y-1 hover:shadow-lg">
                     <div className="aspect-[4/3] overflow-hidden bg-base-200">
                       {image ? <img src={image} alt={listing.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-sm text-base-content/45">Image unavailable</div>}
                     </div>
-                    <div className="p-4">
+                    <div className="flex flex-1 flex-col p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-secondary">{listing.categorySlug?.replaceAll("-", " ")}</p>
                       <p className="truncate font-heading font-semibold">{listing.title}</p>
                       <p className="mt-2 font-semibold text-primary">{formatBDT(listing.price)}</p>
-                      <p className="mt-1 text-xs capitalize text-base-content/55">{listing.condition} · {listing.location}</p>
+                      {listing.description && <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-base-content/60">{listing.description}</p>}
+                      <p className="mt-2 text-xs capitalize text-base-content/55">{listing.condition} · {listing.location}</p>
+                      <span className="btn btn-outline btn-xs mt-4 rounded-full">View details</span>
                     </div>
                   </Link>
                 </Reveal>
@@ -168,7 +177,7 @@ export default function HomeExperience() {
       <section className="border-y border-base-300 bg-primary text-primary-content">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <SectionHeading eyebrow="Why Bechedaw" title="A marketplace with a little more meaning." copy="Local finds, clear details, and a second life for things that still have plenty to give." inverse />
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {reasons.map((reason, index) => <Reveal key={reason.title} delay={index * 0.05} reducedMotion={reducedMotion}><article className="h-full border-t border-white/25 pt-5"><p className="font-heading text-sm font-bold text-accent">0{index + 1}</p><h3 className="mt-4 font-heading text-xl font-semibold">{reason.title}</h3><p className="mt-2 max-w-xs text-sm leading-6 text-white/70">{reason.text}</p></article></Reveal>)}
           </div>
         </div>

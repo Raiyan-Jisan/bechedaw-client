@@ -52,6 +52,8 @@ export default function OrdersPanel({ kind }) {
   const [adminSearch, setAdminSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [paymentStatus, setPaymentStatus] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const debouncedSearch = useDebouncedValue(adminSearch);
   const isBuyerView = kind === "buyer" || kind === "purchases";
   const isSellerView = kind === "seller";
@@ -65,6 +67,8 @@ export default function OrdersPanel({ kind }) {
         params.set("search", debouncedSearch);
         params.set("status", status);
         params.set("paymentStatus", paymentStatus);
+        if (dateFrom) params.set("dateFrom", dateFrom);
+        if (dateTo) params.set("dateTo", dateTo);
       }
       const data = await apiRequest(`${endpoint}?${params}`);
       setOrders(data.orders || []);
@@ -74,7 +78,7 @@ export default function OrdersPanel({ kind }) {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, endpoint, kind, page, paymentStatus, status]);
+  }, [dateFrom, dateTo, debouncedSearch, endpoint, kind, page, paymentStatus, status]);
 
   useEffect(() => { setPage(1); }, [debouncedSearch, status, paymentStatus]);
   useEffect(() => {
@@ -82,7 +86,8 @@ export default function OrdersPanel({ kind }) {
   }, [loadOrders]);
 
   const act = async (order, action) => {
-    const labels = { shipped: "mark this order as shipped", delivered: "mark this order as delivered", refund: "refund this order" };
+    const labels = { shipped: "mark this order as shipped", delivered: "mark this order as delivered", refund: "refund this order", cancel: "cancel this order" };
+    if (action === "cancel" && !window.confirm("Cancel this unpaid order? Any open Stripe session will be expired.")) return;
     if (action === "refund" && !window.confirm(`Refund ${order.listingTitle} for ${formatBDT(order.priceBdt)}?`)) return;
     setWorkingId(order._id);
     try {
@@ -97,6 +102,8 @@ export default function OrdersPanel({ kind }) {
       }
       if (action === "refund") {
         await apiRequest(`/api/payments/admin/${encodeURIComponent(order._id)}/refund`, { method: "POST" });
+      } else if (action === "cancel") {
+        await apiRequest(`/api/orders/${encodeURIComponent(order._id)}/cancel`, { method: "PATCH" });
       } else {
         await apiRequest(`/api/orders/${encodeURIComponent(order._id)}/${action}`, { method: "PATCH" });
       }
@@ -134,13 +141,15 @@ export default function OrdersPanel({ kind }) {
     <div className="mt-8 space-y-4">
       {kind === "admin" && (
         <div className="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-100 p-4 sm:flex-row">
-          <input value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} className="input input-bordered w-full sm:max-w-sm" placeholder="Search listing, buyer, or seller" aria-label="Search orders" />
+          <input value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} className="input input-bordered w-full sm:max-w-sm" placeholder="Search order ID, listing, buyer, or seller" aria-label="Search orders" />
           <select value={status} onChange={(event) => setStatus(event.target.value)} className="select select-bordered" aria-label="Filter by order status">
             {["all", "pending", "confirmed", "shipped", "delivered", "refunded", "cancelled"].map((value) => <option key={value} value={value}>{value === "all" ? "All order statuses" : value}</option>)}
           </select>
           <select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)} className="select select-bordered" aria-label="Filter by payment status">
             {["all", "pending", "paid", "refunded", "failed"].map((value) => <option key={value} value={value}>{value === "all" ? "All payment statuses" : value}</option>)}
           </select>
+          <input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} className="input input-bordered" aria-label="Orders from date" />
+          <input type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} className="input input-bordered" aria-label="Orders to date" />
         </div>
       )}
       {orders.length === 0
@@ -156,6 +165,7 @@ export default function OrdersPanel({ kind }) {
               <p className="mt-1 font-semibold text-primary">{formatBDT(order.priceBdt)}</p>
               <p className="mt-2 text-xs text-base-content/55">Order {order._id} · {formatDate(order.createdAt)}</p>
               {isBuyerView && <Link href={`/dashboard/user/orders/${encodeURIComponent(order._id)}`} className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">View order details</Link>}
+              {kind === "admin" && <Link href={`/dashboard/user/orders/${encodeURIComponent(order._id)}`} className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">View order details</Link>}
               <div className="mt-3 flex flex-wrap gap-2">
                 <span className="badge badge-outline capitalize">{order.status}</span>
                 <span className={`badge ${order.paymentStatus === "paid" ? "badge-success" : order.paymentStatus === "refunded" ? "badge-error" : "badge-warning"} capitalize`}>Payment {order.paymentStatus}</span>
@@ -180,8 +190,14 @@ export default function OrdersPanel({ kind }) {
               {isBuyerView && order.status === "pending" && order.paymentStatus === "pending" && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => act(order, "retry")} disabled={workingId === order._id}>Retry payment</button>
               )}
+              {isBuyerView && order.status === "pending" && order.paymentStatus === "pending" && (
+                <button type="button" className="btn btn-outline btn-error btn-sm" onClick={() => act(order, "cancel")} disabled={workingId === order._id}>Cancel order</button>
+              )}
               {isSellerView && order.status === "confirmed" && order.paymentStatus === "paid" && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => act(order, "shipped")} disabled={workingId === order._id}>Mark shipped</button>
+              )}
+              {isSellerView && order.status === "shipped" && order.paymentStatus === "paid" && (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => act(order, "delivered")} disabled={workingId === order._id}>Mark delivered</button>
               )}
               {isBuyerView && order.status === "shipped" && order.paymentStatus === "paid" && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => act(order, "delivered")} disabled={workingId === order._id}>Mark delivered</button>

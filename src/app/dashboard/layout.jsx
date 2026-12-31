@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerUser } from "@/lib/auth-server";
 import NotificationBell from "./NotificationBell";
+import Avatar from "@/app/components/Avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,13 @@ export default async function DashboardLayout({ children }) {
         </nav>
       </aside>
       <main className="min-w-0">
-        <div className="mb-3 flex justify-end"><NotificationBell role={user.role} /></div>
+        <div className="mb-5 flex items-center justify-between rounded-2xl border border-base-300 bg-base-100 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Avatar src={user.profileImage || user.image} name={user.name} size="md" />
+            <div><p className="font-heading font-semibold">{user.name}</p><p className="text-xs capitalize text-base-content/55">{role}</p></div>
+          </div>
+          <NotificationBell role={user.role} />
+        </div>
         {children}
       </main>
     </div>

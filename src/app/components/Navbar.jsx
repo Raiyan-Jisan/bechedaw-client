@@ -25,6 +25,14 @@ export default function Navbar() {
   const [signingOut, setSigningOut] = useState(false);
 
   const user = session?.user;
+  const dashboardHref = user?.role === "admin"
+    ? "/dashboard/admin"
+    : user?.role === "seller"
+      ? "/dashboard/seller"
+      : "/dashboard/user";
+  const profileHref = user?.role === "seller" ? "/dashboard/seller/profile" : user?.role === "admin" ? "/dashboard/admin" : "/dashboard/user/profile";
+  const ordersHref = "/dashboard/user/orders";
+  const listingsHref = "/dashboard/seller/listings";
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -111,11 +119,14 @@ export default function Navbar() {
               >
                 <li className="px-3 py-2 text-xs text-base-content/60">{user.email}</li>
                 <li>
-                  <Link href="/dashboard" className="gap-2">
+                  <Link href={dashboardHref} className="gap-2">
                     <FiUser aria-hidden="true" />
-                    My account
+                    Dashboard
                   </Link>
                 </li>
+                {user?.role === "seller" && <li><Link href={listingsHref}>My listings</Link></li>}
+                {["user", "seller"].includes(user?.role) && <li><Link href={ordersHref}>My orders</Link></li>}
+                <li><Link href={profileHref}>Profile settings</Link></li>
                 <li>
                   <button type="button" onClick={handleSignOut} disabled={signingOut}>
                     <FiLogOut aria-hidden="true" />
@@ -174,9 +185,12 @@ export default function Navbar() {
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="btn btn-primary btn-sm">
-                    My account
+                  <Link href={dashboardHref} onClick={() => setMobileOpen(false)} className="btn btn-primary btn-sm">
+                    Dashboard
                   </Link>
+                  {user?.role === "seller" && <Link href={listingsHref} onClick={() => setMobileOpen(false)} className="btn btn-outline btn-sm">My listings</Link>}
+                  {["user", "seller"].includes(user?.role) && <Link href={ordersHref} onClick={() => setMobileOpen(false)} className="btn btn-outline btn-sm">My orders</Link>}
+                  <Link href={profileHref} onClick={() => setMobileOpen(false)} className="btn btn-outline btn-sm">Profile settings</Link>
                   <button type="button" onClick={handleSignOut} disabled={signingOut} className="btn btn-outline btn-sm">
                     {signingOut ? "Signing out…" : "Sign out"}
                   </button>

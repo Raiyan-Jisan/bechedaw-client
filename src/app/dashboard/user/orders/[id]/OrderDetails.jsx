@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { apiRequest } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/format";
 
-export default function OrderDetails({ id }) {
+export default function OrderDetails({ id, viewerRole, viewerId }) {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
@@ -50,6 +50,12 @@ export default function OrderDetails({ id }) {
   }, [id]);
   if (loading) return <div className="skeleton h-56 rounded-2xl" aria-busy="true" />;
   if (!order) return <p className="rounded-2xl border border-base-300 p-6">Order could not be found.</p>;
+  const isBuyerViewer = viewerRole !== "admin" && order.buyerId === viewerId;
+  const backHref = viewerRole === "admin"
+    ? "/dashboard/admin/orders"
+    : viewerRole === "seller" && !isBuyerViewer
+      ? "/dashboard/seller/sales"
+      : "/dashboard/user/orders";
   return (
     <article className="max-w-3xl rounded-2xl border border-base-300 bg-base-100 p-6">
       <div className="flex flex-col gap-5 sm:flex-row">
@@ -72,17 +78,17 @@ export default function OrderDetails({ id }) {
       </div>
       {order.shippingAddress && <div className="mt-6 border-t border-base-300 pt-5"><h3 className="font-semibold">Delivery address</h3><p className="mt-2 text-sm leading-6">{order.shippingAddress.recipientName}<br />{order.shippingAddress.phone}<br />{order.shippingAddress.address}, {order.shippingAddress.city} {order.shippingAddress.postalCode}</p></div>}
       <div className="mt-6 flex flex-wrap gap-2 border-t border-base-300 pt-5">
-        {order.status === "shipped" && order.paymentStatus === "paid" && (
+        {isBuyerViewer && order.status === "shipped" && order.paymentStatus === "paid" && (
           <button type="button" className="btn btn-primary btn-sm" onClick={markDelivered} disabled={working}>Mark as delivered</button>
         )}
-        {order.status === "delivered" && order.paymentStatus === "paid" && !order.reviewed && (
+        {isBuyerViewer && order.status === "delivered" && order.paymentStatus === "paid" && !order.reviewed && (
           <Link href="/dashboard/user/reviews" className="btn btn-outline btn-sm">View reviews</Link>
         )}
         {order.paymentStatus === "paid" && (
           <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()}>Download receipt</button>
         )}
       </div>
-      {order.status === "delivered" && order.paymentStatus === "paid" && !order.reviewed && (
+      {isBuyerViewer && order.status === "delivered" && order.paymentStatus === "paid" && !order.reviewed && (
         <form onSubmit={submitReview} className="mt-6 rounded-2xl border border-base-300 bg-base-200/40 p-5">
           <h3 className="font-heading text-lg font-semibold">Leave a review</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-[140px_1fr_auto]">
@@ -94,10 +100,10 @@ export default function OrderDetails({ id }) {
           </div>
         </form>
       )}
-      {order.status === "delivered" && order.paymentStatus === "paid" && order.reviewed && (
+      {isBuyerViewer && order.status === "delivered" && order.paymentStatus === "paid" && order.reviewed && (
         <p className="mt-6 rounded-2xl border border-success/30 bg-success/10 p-4 text-sm font-semibold text-success">Review submitted</p>
       )}
-      <Link href="/dashboard/user/orders" className="btn btn-outline btn-sm mt-6">Back to orders</Link>
+      <Link href={backHref} className="btn btn-outline btn-sm mt-6">Back to orders</Link>
     </article>
   );
 }

@@ -10,6 +10,9 @@ export default function OrderDetails({ id }) {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
+  const [rating, setRating] = useState("5");
+  const [comment, setComment] = useState("");
+  const [reviewing, setReviewing] = useState(false);
   const markDelivered = async () => {
     setWorking(true);
     try {
@@ -21,6 +24,22 @@ export default function OrderDetails({ id }) {
       toast.error(error?.message || "Could not update this order.");
     } finally {
       setWorking(false);
+    }
+  };
+  const submitReview = async (event) => {
+    event.preventDefault();
+    setReviewing(true);
+    try {
+      await apiRequest("/api/reviews", {
+        method: "POST",
+        body: { orderId: id, rating: Number(rating), comment },
+      });
+      toast.success("Thanks for your review.");
+      setOrder((current) => ({ ...current, reviewed: true }));
+    } catch (error) {
+      toast.error(error?.message || "Could not submit your review.");
+    } finally {
+      setReviewing(false);
     }
   };
   useEffect(() => {
@@ -57,12 +76,27 @@ export default function OrderDetails({ id }) {
           <button type="button" className="btn btn-primary btn-sm" onClick={markDelivered} disabled={working}>Mark as delivered</button>
         )}
         {order.status === "delivered" && order.paymentStatus === "paid" && !order.reviewed && (
-          <Link href="/dashboard/user/reviews" className="btn btn-outline btn-sm">Leave a review</Link>
+          <Link href="/dashboard/user/reviews" className="btn btn-outline btn-sm">View reviews</Link>
         )}
         {order.paymentStatus === "paid" && (
           <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()}>Download receipt</button>
         )}
       </div>
+      {order.status === "delivered" && order.paymentStatus === "paid" && !order.reviewed && (
+        <form onSubmit={submitReview} className="mt-6 rounded-2xl border border-base-300 bg-base-200/40 p-5">
+          <h3 className="font-heading text-lg font-semibold">Leave a review</h3>
+          <div className="mt-4 grid gap-3 sm:grid-cols-[140px_1fr_auto]">
+            <select value={rating} onChange={(event) => setRating(event.target.value)} className="select select-bordered" aria-label="Rating">
+              {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value} / 5</option>)}
+            </select>
+            <input value={comment} onChange={(event) => setComment(event.target.value)} minLength={5} maxLength={1000} required className="input input-bordered" placeholder="How was this purchase?" />
+            <button type="submit" className="btn btn-primary" disabled={reviewing}>{reviewing ? "Submitting…" : "Submit review"}</button>
+          </div>
+        </form>
+      )}
+      {order.status === "delivered" && order.paymentStatus === "paid" && order.reviewed && (
+        <p className="mt-6 rounded-2xl border border-success/30 bg-success/10 p-4 text-sm font-semibold text-success">Review submitted</p>
+      )}
       <Link href="/dashboard/user/orders" className="btn btn-outline btn-sm mt-6">Back to orders</Link>
     </article>
   );

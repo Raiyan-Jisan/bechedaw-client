@@ -9,6 +9,20 @@ import { formatBDT, formatDate } from "@/lib/format";
 export default function OrderDetails({ id }) {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [working, setWorking] = useState(false);
+  const markDelivered = async () => {
+    setWorking(true);
+    try {
+      await apiRequest(`/api/orders/${encodeURIComponent(id)}/delivered`, { method: "PATCH" });
+      toast.success("Order marked delivered.");
+      const data = await apiRequest(`/api/orders/${encodeURIComponent(id)}`);
+      setOrder(data.order);
+    } catch (error) {
+      toast.error(error?.message || "Could not update this order.");
+    } finally {
+      setWorking(false);
+    }
+  };
   useEffect(() => {
     apiRequest(`/api/orders/${encodeURIComponent(id)}`)
       .then((data) => setOrder(data.order))
@@ -23,7 +37,32 @@ export default function OrderDetails({ id }) {
         {order.listingImage && <img src={order.listingImage} alt="" className="h-36 w-full rounded-xl object-cover sm:w-44" />}
         <div><h2 className="font-heading text-2xl font-semibold">{order.listingTitle}</h2><p className="mt-2 font-semibold text-primary">{formatBDT(order.priceBdt)}</p><p className="mt-2 text-xs text-base-content/55">Placed {formatDate(order.createdAt)}</p><div className="mt-3 flex gap-2"><span className="badge badge-outline capitalize">{order.status}</span><span className="badge badge-outline capitalize">Payment {order.paymentStatus}</span></div></div>
       </div>
+      <div className="mt-6 grid gap-4 border-t border-base-300 pt-5 sm:grid-cols-2">
+        <div><h3 className="font-semibold">Seller</h3><p className="mt-2 text-sm">{order.sellerName || order.sellerEmail || "Marketplace seller"}</p></div>
+        <div><h3 className="font-semibold">Payment</h3><p className="mt-2 text-sm capitalize">{order.paymentStatus}</p></div>
+      </div>
+      <div className="mt-6 border-t border-base-300 pt-5">
+        <h3 className="font-semibold">Order timeline</h3>
+        <ol className="mt-3 space-y-2 text-sm text-base-content/70">
+          <li>Placed · {formatDate(order.createdAt)}</li>
+          {order.shippedAt && <li>Shipped · {formatDate(order.shippedAt)}</li>}
+          {order.deliveredAt && <li>Delivered · {formatDate(order.deliveredAt)}</li>}
+          {order.refundedAt && <li>Refunded · {formatDate(order.refundedAt)}</li>}
+          {order.cancelledAt && <li>Cancelled · {formatDate(order.cancelledAt)}</li>}
+        </ol>
+      </div>
       {order.shippingAddress && <div className="mt-6 border-t border-base-300 pt-5"><h3 className="font-semibold">Delivery address</h3><p className="mt-2 text-sm leading-6">{order.shippingAddress.recipientName}<br />{order.shippingAddress.phone}<br />{order.shippingAddress.address}, {order.shippingAddress.city} {order.shippingAddress.postalCode}</p></div>}
+      <div className="mt-6 flex flex-wrap gap-2 border-t border-base-300 pt-5">
+        {order.status === "shipped" && order.paymentStatus === "paid" && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={markDelivered} disabled={working}>Mark as delivered</button>
+        )}
+        {order.status === "delivered" && order.paymentStatus === "paid" && !order.reviewed && (
+          <Link href="/dashboard/user/reviews" className="btn btn-outline btn-sm">Leave a review</Link>
+        )}
+        {order.paymentStatus === "paid" && (
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => window.print()}>Download receipt</button>
+        )}
+      </div>
       <Link href="/dashboard/user/orders" className="btn btn-outline btn-sm mt-6">Back to orders</Link>
     </article>
   );

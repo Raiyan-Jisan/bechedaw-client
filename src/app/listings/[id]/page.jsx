@@ -18,7 +18,7 @@ export default async function ListingDetailPage({ params }) {
     if (error.status === 404) notFound();
     throw error;
   }
-  const { listing, seller } = data;
+  const { listing, seller, sellerRating } = data;
   const images = listing.images || [];
   const reviewData = await fetchListingReviews(listing._id);
 
@@ -79,6 +79,9 @@ export default async function ListingDetailPage({ params }) {
               <div className="min-w-0">
                 <p className="truncate font-semibold">{seller.businessName || seller.name}</p>
                 {seller.businessName && <p className="mt-0.5 text-xs text-base-content/55">{seller.name}</p>}
+                <p className="mt-1 text-xs font-semibold text-accent">
+                  {sellerRating?.count ? `${sellerRating.average.toFixed(1)} / 5 · ${sellerRating.count} ${sellerRating.count === 1 ? "review" : "reviews"}` : "No seller reviews yet"}
+                </p>
               </div>
             </div>
           </div>

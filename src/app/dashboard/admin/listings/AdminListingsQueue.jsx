@@ -20,6 +20,8 @@ export default function AdminListingsQueue() {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState("");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("newest");
 
   const loadListings = useCallback(async () => {
     setLoading(true);
@@ -30,6 +32,8 @@ export default function AdminListingsQueue() {
         params.set("removed", "false");
         params.set("status", status);
       }
+      if (search.trim()) params.set("search", search.trim());
+      params.set("sort", sort);
       const data = await apiRequest(`/api/listings/admin?${params.toString()}`);
       setListings(data.listings || []);
       setTotalPages(data.totalPages || 0);
@@ -38,7 +42,7 @@ export default function AdminListingsQueue() {
     } finally {
       setLoading(false);
     }
-  }, [page, status]);
+  }, [page, search, sort, status]);
 
   useEffect(() => {
     loadListings();
@@ -79,6 +83,15 @@ export default function AdminListingsQueue() {
 
   return (
     <div className="mt-8">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => event.key === "Enter" && setPage(1)} className="input input-bordered w-full sm:max-w-sm" placeholder="Search listings" aria-label="Search listings" />
+        <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} className="select select-bordered" aria-label="Sort listings">
+          <option value="newest">Newest</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+          <option value="views">Most viewed</option>
+        </select>
+      </div>
       <div role="tablist" aria-label="Listing moderation filters" className="tabs tabs-boxed mb-6 w-fit flex-wrap bg-base-200">
         {TABS.map(([value, label]) => (
           <button

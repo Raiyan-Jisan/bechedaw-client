@@ -13,6 +13,11 @@ const configs = {
     noun: "users",
     empty: "No users match these filters.",
   },
+  sellers: {
+    endpoint: "/api/users/admin",
+    noun: "sellers",
+    empty: "No sellers match these filters.",
+  },
   transactions: {
     endpoint: "/api/payments/admin/transactions",
     noun: "transactions",
@@ -27,7 +32,7 @@ const configs = {
 
 function actionDetails(type, row, action) {
   const person = row.name || row.email || "this account";
-  if (type === "users") {
+  if (type === "users" || type === "sellers") {
     if (action === "ban") return { title: "Ban user?", message: `Prevent ${person} from using protected account features?`, confirmLabel: "Ban user" };
     if (action === "unban") return { title: "Unban user?", message: `Restore account access for ${person}?`, confirmLabel: "Unban user", variant: "success" };
     if (action === "promote-seller") return { title: "Promote to seller?", message: `Approve ${person} as a seller?`, confirmLabel: "Promote", variant: "primary" };
@@ -49,6 +54,7 @@ export default function AdminManagementTable({ type }) {
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState(null);
   const [working, setWorking] = useState(false);
+  const [details, setDetails] = useState(null);
 
   const loadRows = useCallback(async () => {
     setLoading(true);
@@ -56,11 +62,14 @@ export default function AdminManagementTable({ type }) {
       const params = new URLSearchParams({ page: String(page), limit: "8", search: debouncedSearch });
       if (type === "users") {
         params.set("role", filter);
+      } else if (type === "sellers") {
+        params.set("role", "seller");
+        if (filter !== "all") params.set("sellerStatus", filter);
       } else {
         params.set(type === "transactions" ? "status" : "rating", filter);
       }
       const data = await apiRequest(`${config.endpoint}?${params}`);
-      setRows(data[type] || []);
+      setRows(data[type] || data.users || []);
       setTotal(data.total || 0);
       setTotalPages(data.totalPages || 0);
     } catch (error) {
@@ -77,7 +86,7 @@ export default function AdminManagementTable({ type }) {
     if (!dialog) return;
     setWorking(true);
     try {
-      if (type === "users") {
+      if (type === "users" || type === "sellers") {
         const userPath = `/api/users/admin/${encodeURIComponent(dialog.row._id)}`;
         if (dialog.action === "ban" || dialog.action === "unban") {
           await apiRequest(`${userPath}/restriction`, { method: "PATCH", body: { banned: dialog.action === "ban" } });
@@ -101,6 +110,22 @@ export default function AdminManagementTable({ type }) {
   };
 
   const chooseAction = (row, action) => setDialog({ row, action, ...actionDetails(type, row, action) });
+  const viewDetails = async (row) => {
+    try {
+      if (row.role === "seller") {
+        const [listings, sales] = await Promise.all([
+          apiRequest(`/api/listings/admin?search=${encodeURIComponent(row.email)}&limit=50`),
+          apiRequest(`/api/orders/admin?search=${encodeURIComponent(row.email)}&limit=50`),
+        ]);
+        setDetails({ title: row.name || row.email, listings: listings.listings || [], sales: sales.orders || [] });
+      } else {
+        const orders = await apiRequest(`/api/orders/admin?search=${encodeURIComponent(row.email)}&limit=50`);
+        setDetails({ title: row.name || row.email, orders: orders.orders || [] });
+      }
+    } catch (error) {
+      toast.error(error?.message || "Could not load account details.");
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -115,6 +140,7 @@ export default function AdminManagementTable({ type }) {
         />
         <select value={filter} onChange={(event) => setFilter(event.target.value)} className="select select-bordered w-full sm:w-56" aria-label="Filter results">
           {type === "users" && <><option value="all">All roles</option><option value="user">Buyers</option><option value="seller">Sellers</option><option value="admin">Admins</option></>}
+          {type === "sellers" && <><option value="all">All seller statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></>}
           {type === "transactions" && <><option value="all">All statuses</option><option value="paid">Paid</option><option value="refunded">Refunded</option><option value="failed">Failed</option><option value="pending">Pending</option></>}
           {type === "reviews" && <><option value="all">All ratings</option>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} stars</option>)}</>}
         </select>
@@ -126,7 +152,7 @@ export default function AdminManagementTable({ type }) {
           <table className="table table-zebra">
             <thead>
               <tr>
-                {type === "users" && <><th>User</th><th>Role / status</th><th>Joined</th><th>Actions</th></>}
+                {(type === "users" || type === "sellers") && <><th>User</th><th>Role / status</th><th>Joined</th><th>Actions</th></>}
                 {type === "transactions" && <><th>Listing / order</th><th>Buyer / seller</th><th>Amount</th><th>Status</th><th>Actions</th></>}
                 {type === "reviews" && <><th>Listing</th><th>Buyer</th><th>Rating / review</th><th>Date</th><th>Actions</th></>}
               </tr>
@@ -134,11 +160,12 @@ export default function AdminManagementTable({ type }) {
             <tbody>
               {rows.map((row) => (
                 <tr key={row._id}>
-                  {type === "users" && <>
+                  {(type === "users" || type === "sellers") && <>
                     <td><div className="font-semibold">{row.name || "Unnamed user"}</div><div className="text-xs text-base-content/55">{row.email}</div></td>
                     <td><span className="badge badge-outline capitalize">{row.role}</span>{row.sellerStatus && <div className="mt-1 text-xs capitalize text-base-content/55">{row.sellerStatus}</div>}{row.isBanned && <div className="mt-1 text-xs font-semibold text-error">Banned</div>}</td>
                     <td className="text-xs">{formatDate(row.createdAt)}</td>
                     <td><div className="flex flex-wrap gap-2">
+                      <button className="btn btn-outline btn-xs" onClick={() => viewDetails(row)}>View details</button>
                       {row.role !== "admin" && <button className="btn btn-ghost btn-xs" onClick={() => chooseAction(row, row.isBanned ? "unban" : "ban")}>{row.isBanned ? "Unban" : "Ban"}</button>}
                       {row.role === "user" && !row.isBanned && <button className="btn btn-primary btn-xs" onClick={() => chooseAction(row, "promote-seller")}>Promote seller</button>}
                       {row.role === "seller" && row.sellerStatus === "approved" && <button className="btn btn-outline btn-error btn-xs" onClick={() => chooseAction(row, "suspend-seller")}>Suspend</button>}
@@ -170,6 +197,15 @@ export default function AdminManagementTable({ type }) {
         <span className="text-sm text-base-content/60">Page {page} of {totalPages}</span>
         <button className="btn btn-outline btn-sm" disabled={page >= totalPages || loading} onClick={() => setPage((value) => value + 1)}>Next</button>
       </div>}
+      {details && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="max-h-[80vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-base-100 p-6 shadow-xl">
+            <div className="flex items-center justify-between gap-4"><h2 className="font-heading text-xl font-semibold">{details.title}</h2><button type="button" className="btn btn-ghost btn-sm" onClick={() => setDetails(null)}>Close</button></div>
+            {details.orders && <div className="mt-5 space-y-2">{details.orders.length ? details.orders.map((order) => <p key={order._id} className="rounded-xl border border-base-300 p-3 text-sm">Order {order._id} · {order.listingTitle} · {formatBDT(order.priceBdt)} · {order.status}</p>) : <p className="text-sm text-base-content/55">No orders found.</p>}</div>}
+            {details.listings && <div className="mt-5"><h3 className="font-semibold">Listings</h3><div className="mt-2 space-y-2">{details.listings.length ? details.listings.map((listing) => <p key={listing._id} className="rounded-xl border border-base-300 p-3 text-sm">{listing.title} · {listing.status} · {formatBDT(listing.price)}</p>) : <p className="text-sm text-base-content/55">No listings found.</p>}</div><h3 className="mt-5 font-semibold">Sales</h3><div className="mt-2 space-y-2">{details.sales?.length ? details.sales.map((order) => <p key={order._id} className="rounded-xl border border-base-300 p-3 text-sm">Order {order._id} · {formatBDT(order.priceBdt)} · {order.status}</p>) : <p className="text-sm text-base-content/55">No sales found.</p>}</div></div>}
+          </div>
+        </div>
+      )}
       <ConfirmModal
         open={Boolean(dialog)}
         title={dialog?.title}

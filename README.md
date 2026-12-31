@@ -67,7 +67,7 @@ Server: `PORT`, `NODE_ENV`, `MONGODB_URI`, `MONGODB_DATABASE`, `CLIENT_URL`,
 to `gemini-2.5-flash`. JWT issuer/audience default to `CLIENT_URL`; do not
 set localhost values in production.
 
-## Roles and local test accounts
+## Roles and Test accounts
 
 - Buyer: `user`; can browse, order, review delivered purchases, and maintain a wishlist.
 - Seller: `seller`; seller tools are protected until `sellerStatus` is `approved`.
@@ -79,9 +79,9 @@ profiles but no sign-in credentials. Fill these placeholders locally:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `admin@bechedaw.test` | `<set-in-ADMIN_PASSWORD>` |
-| Buyer | `buyer@bechedaw.test` | `<set-locally>` |
-| Seller | `seller@bechedaw.test` | `<set-locally>` |
+| Admin | admin3.demo@bechedaw.test | Admin12345demo |
+| Buyer | buyer.demo@bechedaw.test | BechedawBuyer#2026 |
+| Seller | seller.demo@bechedaw.test | BechedawSeller#2026lastday |
 
 ## API overview
 

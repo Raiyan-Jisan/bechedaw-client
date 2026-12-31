@@ -3,7 +3,8 @@
 Bechedaw.com is a community marketplace for buying and selling useful,
 pre-loved goods in Bangladesh.
 
-**Live URL:** `https://<your-production-domain>`
+**Live URL:** `https://<your-deployed-client-url>`
+**API URL:** `https://<your-deployed-server-url>`
 
 ## Features
 
@@ -62,7 +63,7 @@ Client: `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `MONGODB_URI`,
 
 Server: `PORT`, `NODE_ENV`, `MONGODB_URI`, `MONGODB_DATABASE`, `CLIENT_URL`,
 `JWT_ISSUER`, `JWT_AUDIENCE`, `IMGBB_API_KEY`, `STRIPE_SECRET_KEY`,
-`BDT_PER_USD`, `GEMINI_API_KEY`, and `GEMINI_MODEL`. `GEMINI_MODEL` defaults
+`BDT_PER_USD`, `STRIPE_WEBHOOK_SECRET`, `GEMINI_API_KEY`, and `GEMINI_MODEL`. `GEMINI_MODEL` defaults
 to `gemini-2.5-flash`. JWT issuer/audience default to `CLIENT_URL`; do not
 set localhost values in production.
 
@@ -78,9 +79,9 @@ profiles but no sign-in credentials. Fill these placeholders locally:
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Admin | `<admin-test-email>` | `<set-locally>` |
-| Buyer | `<buyer-test-email>` | `<set-locally>` |
-| Seller | `<seller-test-email>` | `<set-locally>` |
+| Admin | `admin@bechedaw.test` | `<set-in-ADMIN_PASSWORD>` |
+| Buyer | `buyer@bechedaw.test` | `<set-locally>` |
+| Seller | `seller@bechedaw.test` | `<set-locally>` |
 
 ## API overview
 
@@ -92,15 +93,16 @@ buyer/seller/admin dashboards. Orders and payments are served by
 `/api/orders` and `/api/payments`; admin management routes are under the
 corresponding `/admin` resource paths.
 
-## Stripe flow (no webhooks)
+## Stripe flow
 
 The API reads the listing price from MongoDB when creating an order and
 Checkout Session. Stripe Checkout charges in USD using
 `ceil(priceBdt / BDT_PER_USD)` (minimum USD 1; default conversion 120 BDT/USD).
 The success page asks the API to retrieve and verify the Stripe session,
 metadata, buyer, amount, and currency. The server transactionally records the
-payment and order and marks the listing sold. There are no webhooks; a cancel
-returns the buyer to a retryable pending order.
+payment and order and marks the listing sold. The server also accepts a
+signature-verified `checkout.session.completed` webhook, so closing the success
+tab cannot prevent payment confirmation. A cancel returns the buyer to a retryable pending order.
 
 ## Four implementation challenges
 
@@ -120,3 +122,10 @@ returns the buyer to a retryable pending order.
 `next`, `react`, `react-dom`, `better-auth`, `@better-auth/mongo-adapter`,
 `mongodb`, `tailwindcss`, `daisyui`, `framer-motion`, `react-icons`,
 `react-hot-toast`, and `sweetalert2`.
+
+## Create a local admin test account
+
+Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally `ADMIN_NAME` in a local
+`.env.local`, then run `npm run create-admin`. The script uses Better Auth to
+create or reuse the test identity and promotes that account to `admin` directly
+in MongoDB. The script never prints or commits credentials.

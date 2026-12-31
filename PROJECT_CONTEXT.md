@@ -1,25 +1,19 @@
 # Bechedaw.com client context
 
-## Foundation
+The client is a Next.js 16 App Router marketplace for Bechedaw.com. Better Auth
+is used only in `client/`; Express verifies JWTs and reads role, seller status,
+and ban state from MongoDB.
 
-- Next.js App Router and React run in `client/`; Express and MongoDB run in
-  `server/` as a separate repository.
-- Better Auth is the only client authentication system. Its user creation
-  hook permits only `user` (Buyer) and `seller` (Seller), never `admin`.
-- Seller registrations start with `sellerStatus: "pending"`. Role, seller
-  status, and ban status are not client-editable fields.
-- `src/proxy.js` uses only Better Auth's `getSessionCookie` for dashboard
-  routing. `getServerUser` enriches the session from MongoDB and retries once
-  on errors.
-- The MongoDB client is cached process-wide; `getDbHandle` avoids an eager
-  database connection during build.
+Public routes include the home page, browse listings, category pages, listing
+details, about, contact, terms, unauthorized, and custom not-found UI.
+Protected routes include buyer, seller, and admin dashboards with role-aware
+navigation and server-side account gates.
 
-## Current routes
+Marketplace data comes through `NEXT_PUBLIC_SERVER_URL`. Authentication data
+comes from Better Auth and MongoDB. Public registration allows only Buyer
+(`user`) and Seller (`seller`) roles; Seller accounts start pending and require
+admin approval. Admin accounts must be created through the `create-admin` script
+or a controlled database process, never public registration.
 
-- `/` — Bechedaw marketplace landing page
-- `/listings`, `/categories`, `/about`, `/contact` — Stage 1 route foundation
-- `/sign-in`, `/sign-up` — Better Auth entry points
-- `/dashboard` — Protected account placeholder
-- Custom loading, error, and not-found UI
-
-The listing, order, seller, and full dashboard workflows are later-stage work.
+Reusable client areas live in `src/app/components`, dashboard components live
+in `src/app/dashboard`, and shared API/auth/Mongo helpers live in `src/lib`.

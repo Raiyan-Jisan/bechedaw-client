@@ -32,6 +32,11 @@ export default function CheckoutForm({ listingId, buyer }) {
         method: "POST",
         body: { orderId: order._id },
       });
+      if (checkout?.verified) {
+        toast.success(checkout.message || "Payment verified.");
+        window.location.assign(`/payment/success?session_id=${encodeURIComponent(checkout.payment?.transactionId || "")}`);
+        return;
+      }
       if (!checkout?.url) throw new Error("Stripe did not return a checkout URL.");
       window.location.assign(checkout.url);
     } catch (error) {

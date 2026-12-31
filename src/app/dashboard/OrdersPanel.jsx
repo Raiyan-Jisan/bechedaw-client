@@ -96,6 +96,11 @@ export default function OrdersPanel({ kind }) {
           method: "POST",
           body: { orderId: order._id },
         });
+        if (checkout?.verified) {
+          toast.success(checkout.message || "Payment verified.");
+          await loadOrders();
+          return;
+        }
         if (!checkout?.url) throw new Error("Stripe did not return a checkout URL.");
         window.location.assign(checkout.url);
         return;

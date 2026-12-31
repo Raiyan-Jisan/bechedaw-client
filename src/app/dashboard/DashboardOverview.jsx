@@ -86,6 +86,8 @@ export default function DashboardOverview({ role }) {
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Metric label="Users" value={totals.users} helper={`${totals.buyers} buyers · ${totals.sellers} sellers`} />
+          <Metric label="Pending sellers" value={totals.pendingSellers || 0} />
+          <Metric label="Approved sellers" value={totals.approvedSellers || 0} />
           <Metric label="Banned accounts" value={totals.bannedUsers} />
           <Metric label="Listings" value={totals.listings} />
           <Metric label="Orders" value={totals.orders} />

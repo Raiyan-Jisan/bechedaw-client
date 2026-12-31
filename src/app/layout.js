@@ -25,7 +25,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${outfit.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col bg-base-200 font-sans text-base-content">
         <Navbar />
         <main className="grow">{children}</main>

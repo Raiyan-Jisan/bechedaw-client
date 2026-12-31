@@ -1,15 +1,24 @@
+﻿"use client";
+
 import Link from "next/link";
 import { FiArrowUpRight } from "react-icons/fi";
+import { motion, useReducedMotion } from "framer-motion";
 import HomeExperience from "./HomeExperience";
 
 export default function HomePage() {
+  const reducedMotion = useReducedMotion();
   return (
     <>
       <section className="relative overflow-hidden bg-primary text-primary-content">
         <div className="absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full border border-white/10" aria-hidden="true" />
         <div className="absolute -right-8 -top-16 h-[24rem] w-[24rem] rounded-full border border-white/10" aria-hidden="true" />
         <div className="mx-auto grid min-h-[570px] max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
-          <div className="relative z-10 max-w-2xl">
+          <motion.div
+            className="relative z-10 max-w-2xl"
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reducedMotion ? 0.01 : 0.55 }}
+          >
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/85">
               <span className="h-2 w-2 rounded-full bg-accent" />
               Bangladesh's community marketplace
@@ -34,8 +43,13 @@ export default function HomePage() {
               <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent" />
               <span>Simple, human connections</span>
             </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-[500px]">
+          </motion.div>
+          <motion.div
+            className="relative mx-auto w-full max-w-[500px]"
+            initial={reducedMotion ? false : { opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: reducedMotion ? 0.01 : 0.65, delay: reducedMotion ? 0 : 0.12 }}
+          >
             <div className="absolute -left-7 top-8 z-10 rounded-2xl bg-base-100 p-4 text-base-content shadow-xl sm:-left-10">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-base-content/50">The good-find feeling</p>
               <p className="mt-1 font-heading text-lg font-semibold">Still feels like new.</p>
@@ -46,7 +60,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="absolute -bottom-5 -right-4 rounded-full bg-accent px-5 py-3 text-sm font-bold text-[#30200b] shadow-lg sm:-right-8">Buy well. Pass it on.</div>
-          </div>
+          </motion.div>
         </div>
       </section>
       <HomeExperience />

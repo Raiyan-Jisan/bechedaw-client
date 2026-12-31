@@ -7,7 +7,7 @@ import { FiImage, FiTrash2, FiUploadCloud } from "react-icons/fi";
 import { apiRequest } from "@/lib/api";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 
 export default function ImageUploadField({
   label,
@@ -38,7 +38,7 @@ export default function ImageUploadField({
     }
 
     if (file.size > MAX_BYTES) {
-      toast.error("Image must be 5 MB or smaller.");
+      toast.error("Image must be 4 MB or smaller.");
       return;
     }
 
@@ -155,7 +155,7 @@ export default function ImageUploadField({
           />
 
           <p className="text-xs text-base-content/55">
-            JPG, PNG, WEBP or GIF, up to 5 MB.
+            JPG, PNG, WEBP or GIF, up to 4 MB.
           </p>
         </div>
       </div>

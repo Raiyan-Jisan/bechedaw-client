@@ -9,7 +9,7 @@ import { apiRequest } from "@/lib/api";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PROFILE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
-const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_PROFILE_IMAGE_BYTES = 4 * 1024 * 1024;
 
 export default function SignUpPage() {
   const [name, setName] = useState("");
@@ -40,7 +40,7 @@ export default function SignUpPage() {
       return;
     }
     if (file.size === 0 || file.size > MAX_PROFILE_IMAGE_BYTES) {
-      toast.error("Choose a non-empty image no larger than 5 MB.");
+      toast.error("Choose a non-empty image no larger than 4 MB.");
       return;
     }
     setProfileImage(file);
@@ -206,7 +206,7 @@ export default function SignUpPage() {
                     aria-label="Choose an optional profile image"
                     disabled={loading}
                   />
-                  <p className="mt-1 text-xs text-base-content/55">JPG, PNG, WEBP or GIF, up to 5 MB. Images are hosted with ImgBB.</p>
+                  <p className="mt-1 text-xs text-base-content/55">JPG, PNG, WEBP or GIF, up to 4 MB. Images are hosted with ImgBB.</p>
                 </div>
                 {profileImage && (
                   <button

@@ -7,7 +7,7 @@ import { FiFileText } from "react-icons/fi";
 import { apiRequest } from "@/lib/api";
 
 const DOCUMENT_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
-const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
 
 export default function BecomeSellerPage() {
   const [application, setApplication] = useState(null);
@@ -49,7 +49,7 @@ export default function BecomeSellerPage() {
     }
     if (file.size === 0 || file.size > MAX_DOCUMENT_BYTES) {
       event.target.value = "";
-      toast.error("Choose a non-empty document no larger than 5 MB.");
+      toast.error("Choose a non-empty document no larger than 4 MB.");
       return;
     }
     setDocument(file);
@@ -164,7 +164,7 @@ export default function BecomeSellerPage() {
             />
           </div>
           <p className="mt-2 text-xs text-base-content/55">
-            JPG, PNG, WEBP or PDF, up to 5 MB. Only administrators can access the uploaded document.
+            JPG, PNG, WEBP or PDF, up to 4 MB. Only administrators can access the uploaded document.
           </p>
           {document && <p className="mt-2 text-sm text-base-content/70">{document.name}</p>}
         </div>

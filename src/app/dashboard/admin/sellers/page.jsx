@@ -2,13 +2,14 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getServerUser } from "@/lib/auth-server";
 import SellerApplicationsQueue from "./SellerApplicationsQueue";
+import AdminManagementTable from "@/app/dashboard/admin/AdminManagementTable";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSellersPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role !== "admin") redirect("/dashboard");
+  if (user.role !== "admin") redirect("/unauthorized");
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
@@ -21,6 +22,10 @@ export default async function AdminSellersPage() {
         <Link href="/dashboard/admin/orders" className="btn btn-outline btn-sm rounded-full">Orders and refunds</Link>
       </div>
       <SellerApplicationsQueue />
+      <div className="mt-10">
+        <h2 className="font-heading text-2xl font-semibold">All sellers</h2>
+        <div className="mt-4"><AdminManagementTable type="sellers" /></div>
+      </div>
     </section>
   );
 }

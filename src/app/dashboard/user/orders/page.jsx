@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function BuyerOrdersPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (!["user", "seller"].includes(user.role)) redirect("/dashboard");
+  if (!["user", "seller"].includes(user.role)) redirect("/unauthorized");
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminDashboardPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role !== "admin") redirect("/dashboard");
+  if (user.role !== "admin") redirect("/unauthorized");
 
   return (
     <section className="space-y-6">

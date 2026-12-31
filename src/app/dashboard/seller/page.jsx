@@ -23,8 +23,8 @@ const STATUS_COPY = {
 export default async function SellerDashboardPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role === "admin") redirect("/dashboard");
-  if (user.role !== "seller") redirect("/dashboard/user/become-seller");
+  if (user.role === "admin") redirect("/unauthorized");
+  if (user.role !== "seller") redirect("/unauthorized");
 
   const status = user.sellerStatus || "pending";
   const content = STATUS_COPY[status] || STATUS_COPY.pending;

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function SellerListingsPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role !== "seller") redirect("/dashboard");
+  if (user.role !== "seller") redirect("/unauthorized");
   if (user.sellerStatus !== "approved") redirect("/dashboard/seller");
 
   return (

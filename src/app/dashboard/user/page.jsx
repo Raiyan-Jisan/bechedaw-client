@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 export default async function UserDashboardPage() {
   const user = await getServerUser();
   if (!user) redirect("/sign-in");
-  if (user.role === "admin") redirect("/dashboard");
-  if (user.role === "seller") redirect("/dashboard/seller");
+  if (user.role === "admin") redirect("/unauthorized");
+  if (user.role === "seller") redirect("/unauthorized");
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">

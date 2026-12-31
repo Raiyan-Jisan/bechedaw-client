@@ -71,3 +71,13 @@ html {
   scroll-behavior: smooth;
 }
 
+@layer components {
+  .form-control {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-control > :is(.input, .select, .textarea) {
+    width: 100%;
+  }
+}

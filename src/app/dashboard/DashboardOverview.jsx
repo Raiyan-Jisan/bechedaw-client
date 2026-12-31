@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiRequest } from "@/lib/api";
-import { formatBDT } from "@/lib/format";
+import { formatBDT, formatDate } from "@/lib/format";
 import StatCard from "@/app/dashboard/components/StatCard";
 
 function MonthlyChart({ title, rows, series }) {
@@ -49,6 +49,7 @@ function Metric({ label, value, helper }) {
 
 export default function DashboardOverview({ role }) {
   const [dashboard, setDashboard] = useState(null);
+  const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -63,6 +64,11 @@ export default function DashboardOverview({ role }) {
       .finally(() => {
         if (active) setLoading(false);
       });
+    if (role === "user" || role === "seller") {
+      apiRequest(role === "seller" ? "/api/payments/seller" : "/api/payments/mine")
+        .then((data) => { if (active) setPayments(data.payments || []); })
+        .catch(() => {});
+    }
     return () => { active = false; };
   }, [role]);
 
@@ -74,7 +80,8 @@ export default function DashboardOverview({ role }) {
   }
 
   if (role === "admin") {
-    const { totals, monthlyRevenue, monthlyOrders, monthlyListings, sellerApplications } = dashboard;
+    const { totals, monthlyRevenue, monthlyOrders, monthlyListings, sellerApplications, listingStatuses } = dashboard;
+    const listingCount = (status) => listingStatuses?.find((item) => item.status === status)?.count || 0;
     return (
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -84,6 +91,7 @@ export default function DashboardOverview({ role }) {
           <Metric label="Orders" value={totals.orders} />
           <Metric label="Paid revenue" value={formatBDT(totals.revenueBdt)} helper={`${totals.paidTransactions} paid transactions`} />
           <Metric label="Pending seller applications" value={sellerApplications.counts.pending || 0} />
+          <Metric label="Listing status" value={`${listingCount("active")} active`} helper={`${listingCount("pending")} pending · ${listingCount("sold")} sold`} />
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
           <MonthlyChart title="Monthly revenue" rows={monthlyRevenue} series={[{ key: "amountBdt", label: "Revenue (BDT)", amount: true, color: "bg-primary" }]} />
@@ -106,7 +114,8 @@ export default function DashboardOverview({ role }) {
     return (
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric label="Listings" value={totals.listings} helper={`${totals.activeListings} active · ${totals.pendingListings} pending`} />
+          <Metric label="Listings" value={totals.listings} helper={`${totals.activeListings} active · ${totals.pendingListings} pending · ${totals.soldListings} sold`} />
+          <Metric label="Sold listings" value={totals.soldListings} />
           <Metric label="Orders" value={totals.orders} />
           <Metric label="Sales revenue" value={formatBDT(totals.revenueBdt)} helper={`${totals.paidOrders} paid orders`} />
           <Metric label="Pending shipments" value={totals.pendingShipments} />
@@ -119,11 +128,23 @@ export default function DashboardOverview({ role }) {
             {recentOrders.length === 0 && <p className="py-3 text-sm text-base-content/55">No orders yet.</p>}
           </div>
         </section>
+        <section className="rounded-2xl border border-base-300 bg-base-100 p-5">
+          <h2 className="font-heading text-lg font-semibold">Payment history</h2>
+          <div className="mt-3 divide-y divide-base-300">
+            {payments.map((payment) => (
+              <div key={payment._id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span><span className="font-mono text-xs">{payment.transactionId}</span><br /><span className="capitalize text-base-content/55">{payment.method} · {payment.status}</span></span>
+                <span className="text-right"><span className="font-semibold">{formatBDT(payment.amountBdt)}</span><br /><span className="text-xs text-base-content/55">{formatDate(payment.createdAt)}</span></span>
+              </div>
+            ))}
+            {payments.length === 0 && <p className="py-3 text-sm text-base-content/55">No payment records yet.</p>}
+          </div>
+        </section>
       </div>
     );
   }
 
-  const { totals, monthlyPurchases, recentOrders } = dashboard;
+  const { totals, monthlyPurchases, recentOrders, recentReviews } = dashboard;
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -137,6 +158,30 @@ export default function DashboardOverview({ role }) {
         <div className="mt-3 divide-y divide-base-300">
           {recentOrders.map((order) => <div key={order._id} className="flex justify-between gap-4 py-3 text-sm"><span className="truncate">{order.listingTitle || "Order"} · <span className="capitalize text-base-content/55">{order.status}</span></span><span className="shrink-0 font-semibold">{formatBDT(order.priceBdt)}</span></div>)}
           {recentOrders.length === 0 && <p className="py-3 text-sm text-base-content/55">No orders yet.</p>}
+        </div>
+      </section>
+      <section className="rounded-2xl border border-base-300 bg-base-100 p-5">
+        <h2 className="font-heading text-lg font-semibold">Payment history</h2>
+        <div className="mt-3 divide-y divide-base-300">
+          {payments.map((payment) => (
+            <div key={payment._id} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+              <span><span className="font-mono text-xs">{payment.transactionId}</span><br /><span className="capitalize text-base-content/55">{payment.method} · {payment.status}</span></span>
+              <span className="text-right"><span className="font-semibold">{formatBDT(payment.amountBdt)}</span><br /><span className="text-xs text-base-content/55">{formatDate(payment.createdAt)}</span></span>
+            </div>
+          ))}
+          {payments.length === 0 && <p className="py-3 text-sm text-base-content/55">No payment records yet.</p>}
+        </div>
+      </section>
+      <section className="rounded-2xl border border-base-300 bg-base-100 p-5">
+        <h2 className="font-heading text-lg font-semibold">Recent reviews</h2>
+        <div className="mt-3 divide-y divide-base-300">
+          {recentReviews?.map((review) => (
+            <div key={review._id} className="py-3 text-sm">
+              <span className="font-semibold">{review.rating}/5</span>
+              <span className="ml-2 text-base-content/70">{review.comment || "Reviewed an order"}</span>
+            </div>
+          ))}
+          {(!recentReviews || recentReviews.length === 0) && <p className="py-3 text-sm text-base-content/55">No reviews yet.</p>}
         </div>
       </section>
     </div>

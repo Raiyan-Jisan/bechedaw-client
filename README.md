@@ -3,8 +3,9 @@
 Bechedaw.com is a community marketplace for buying and selling useful,
 pre-loved goods in Bangladesh.
 
-**Live URL:** `https://<your-deployed-client-url>`
-**API URL:** `https://<your-deployed-server-url>`
+**Live URL:** https://bechedaw-client-iota.vercel.app
+
+**API URL:** https://bechedaw-server-black.vercel.app`
 
 ## Features
 
@@ -15,14 +16,21 @@ pre-loved goods in Bangladesh.
 - Wishlist, dashboard notifications, aggregation-based analytics, and admin tools.
 - Grounded Bechedaw Assistant that retrieves current public listings before responding.
 
-## Stack
+## Stack and Technologies
 
-- Next.js 16 App Router, React 19, JavaScript, Tailwind CSS 4, daisyUI 5.
-- Better Auth for client authentication; MongoDB-backed users and marketplace data.
-- Express 5 API, MongoDB Node.js driver, jose JWT/JWKS verification.
-- Stripe Checkout for payment processing and Google GenAI for the optional assistant.
-- Outfit and Inter fonts, Framer Motion, React Icons, react-hot-toast.
-
+- Next.js 16.5.0 (App Router)
+- React 19.3.1
+- JavaScript (ES6+)
+- Tailwind CSS 4.3.3
+- daisyUI 5.8.3
+- Better Auth 1.7.29 for authentication
+- MongoDB Node.js Driver 7.10.0
+- Express 5 API
+- jose for JWT/JWKS verification
+- Stripe Checkout for payment processing
+- Google GenAI for the AI Shopping Assistant
+- Framer Motion for animations
+- React Icons, react-hot-toast, and SweetAlert2
 ## Repositories and layout
 
 The client and server are separate Git repositories; run commands from the
@@ -67,21 +75,38 @@ Server: `PORT`, `NODE_ENV`, `MONGODB_URI`, `MONGODB_DATABASE`, `CLIENT_URL`,
 to `gemini-2.5-flash`. JWT issuer/audience default to `CLIENT_URL`; do not
 set localhost values in production.
 
-## Roles and Test accounts
+## Roles and Test Accounts
 
-- Buyer: `user`; can browse, order, review delivered purchases, and maintain a wishlist.
-- Seller: `seller`; seller tools are protected until `sellerStatus` is `approved`.
-- Admin: `admin`; created by changing a local test user's role directly in MongoDB,
-  never through public registration.
+The platform supports three user roles:
 
-Create test accounts with addresses you control. The seed contains demo seller
-profiles but no sign-in credentials. Fill these placeholders locally:
+- **Buyer (`user`):** Can browse listings, place orders, review delivered purchases, and manage a wishlist.
+- **Seller (`seller`):** Can manage listings and seller activities after the seller application is approved.
+- **Admin (`admin`):** Can manage users, listings, seller applications, orders, and platform activities.
+
+### Demo Login Credentials
+
+Use the following accounts to explore the deployed application:
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | admin3.demo@bechedaw.test | Admin12345demo |
 | Buyer | buyer.demo@bechedaw.test | BechedawBuyer#2026 |
 | Seller | seller.demo@bechedaw.test | BechedawSeller#2026lastday |
+
+**Note:** These are dedicated demonstration accounts. Seller dashboard access depends on the seller approval status.
+
+## Assistant Behavior
+
+The Bechedaw Assistant helps users discover products available on the marketplace through a grounded AI-powered chat experience.
+
+- Accepts user messages up to 1,000 characters and up to six recent conversation messages.
+- Applies an in-memory rate limit of 10 requests per IP address per 10 minutes.
+- Searches only approved and non-removed marketplace listings.
+- Sends Gemini safe listing fields and bounded intent summaries instead of raw user messages or conversation history.
+- Does not forward credential-like current messages to Gemini.
+- Returns matching listing cards using the exact MongoDB listing records.
+- Instructs the AI not to invent product titles, prices, or availability.
+- Provides a friendly fallback response and any verified listing matches if Gemini is unavailable or its API key is not configured.
 
 ## API overview
 

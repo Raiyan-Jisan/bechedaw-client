@@ -13,10 +13,10 @@ function notificationHref(notification, role) {
     return "/dashboard/admin/orders";
   }
   if (notification.type === "listing_reviewed") return "/dashboard/seller/listings";
-  if (notification.type === "new_order") return role === "seller" ? "/dashboard/seller/purchases" : "/dashboard";
+  if (notification.type === "new_order") return role === "seller" ? "/dashboard/seller/sales" : "/dashboard";
   if (notification.type === "order_status_changed" || notification.type === "payment_success") {
     if (role === "admin") return "/dashboard/admin/orders";
-    if (role === "seller") return "/dashboard/seller/purchases";
+    if (role === "seller") return "/dashboard/seller/sales";
     return relatedId ? `/dashboard/user/orders/${encodeURIComponent(relatedId)}` : "/dashboard/user/orders";
   }
   if (notification.type === "seller_application_reviewed") return role === "seller" ? "/dashboard/seller" : "/dashboard/user/become-seller";

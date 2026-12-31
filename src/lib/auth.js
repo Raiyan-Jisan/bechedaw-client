@@ -144,33 +144,33 @@ export function getAuth() {
                 },
               };
             },
-          },
-          after: async (user) => {
-            if (user.role !== "seller") return;
-            if (typeof user.id !== "string" || !user.id) {
-              throw new Error("Cannot create seller application without a user ID");
-            }
+            after: async (user) => {
+              if (user.role !== "seller") return;
+              if (typeof user.id !== "string" || !user.id) {
+                throw new Error("Cannot create seller application without a user ID");
+              }
 
-            const db = await getDb();
-            await db.collection("sellerApplications").updateOne(
-              { userId: user.id, applicationType: "registration", status: "pending" },
-              {
-                $setOnInsert: {
-                  userId: user.id,
-                  userName: user.name,
-                  userEmail: user.email,
-                  businessName: "",
-                  businessDescription: "",
-                  applicationType: "registration",
-                  status: "pending",
-                  documentType: null,
-                  documentSize: 0,
-                  createdAt: new Date(),
-                  updatedAt: new Date(),
+              const db = await getDb();
+              await db.collection("sellerApplications").updateOne(
+                { userId: user.id, applicationType: "registration", status: "pending" },
+                {
+                  $setOnInsert: {
+                    userId: user.id,
+                    userName: user.name,
+                    userEmail: user.email,
+                    businessName: "",
+                    businessDescription: "",
+                    applicationType: "registration",
+                    status: "pending",
+                    documentType: null,
+                    documentSize: 0,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                  },
                 },
-              },
-              { upsert: true },
-            );
+                { upsert: true },
+              );
+            },
           },
           update: {
             before: async (data) => {
